@@ -5864,7 +5864,7 @@ function assertNoDuplicateJsonKeys(text) {
 
 // index.ts
 var MAINNET_GENESIS_HASH = "00000044d33c0c0ba019be5c0249730424a69cb4c222153322f68c6104484806";
-var TESTNET_GENESIS_HASH = "0000008b384aeffecdab182575dc4e86c9f07f90318c65088532660ed9a8a021";
+var TESTNET_GENESIS_HASH = "000000c710413a4265a996d30c86043aedef6a563900f1bc43fea61d5b2dc77d";
 async function assertRpcGenesis(rpc, expectedGenesisHash) {
   const actual = await rpc("getblockhash", [0]);
   if (typeof actual !== "string" || actual.toLowerCase() !== expectedGenesisHash.toLowerCase()) {

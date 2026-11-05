@@ -291,7 +291,7 @@ declare function createDepinNodeRouter<T extends RpcNode>(healthyNodes: () => T[
 declare function assertNoDuplicateJsonKeys(text: string): void;
 
 declare const MAINNET_GENESIS_HASH = "00000044d33c0c0ba019be5c0249730424a69cb4c222153322f68c6104484806";
-declare const TESTNET_GENESIS_HASH = "0000008b384aeffecdab182575dc4e86c9f07f90318c65088532660ed9a8a021";
+declare const TESTNET_GENESIS_HASH = "000000c710413a4265a996d30c86043aedef6a563900f1bc43fea61d5b2dc77d";
 /** Reject an RPC endpoint that serves a different chain with the same network label. */
 declare function assertRpcGenesis(rpc: (method: string, params: any[]) => Promise<unknown>, expectedGenesisHash: string): Promise<void>;
 /** Exact decimal parameter, emitted as a JSON number rather than a quoted string. */
