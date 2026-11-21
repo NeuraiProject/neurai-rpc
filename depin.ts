@@ -1,5 +1,5 @@
 /** Transport types only. Build and verify signatures with neurai-depin-msg. */
-export const DEPIN_RPC_PROTOCOL = 5 as const;
+export const DEPIN_RPC_PROTOCOL = 6 as const;
 export const DEPIN_REMOTE_METHODS = Object.freeze([
   'depingetmsginfo',
   'depinpoolstats',
@@ -14,7 +14,7 @@ export const DEPIN_REMOTE_METHODS = Object.freeze([
 ] as const);
 export type DepinRemoteMethod = (typeof DEPIN_REMOTE_METHODS)[number];
 export interface DepinBootstrapRequest {
-  protocol: 5;
+  protocol: 6;
   request_id: string;
   timestamp_ms: number | bigint;
 }
@@ -40,7 +40,7 @@ export interface DepinRpcRequest extends DepinBootstrapRequest {
 }
 export type DepinRpcParams = [DepinBootstrapRequest | DepinRpcRequest] | { request: DepinBootstrapRequest | DepinRpcRequest };
 export interface DepinRpcResponse {
-  protocol: 5;
+  protocol: 6;
   network: string;
   pool_pubkey: string;
   pool_root: string;
@@ -72,16 +72,16 @@ export function getDepinRequest(params: unknown): DepinBootstrapRequest | DepinR
     typeof request !== 'object' ||
     Array.isArray(request) ||
     !(
-      protocol === 5 ||
+      protocol === 6 ||
       (protocol?.isLosslessNumber === true &&
-        protocol.value === '5' &&
+        protocol.value === '6' &&
         typeof protocol.toString === 'function' &&
-        protocol.toString() === '5')
+        protocol.toString() === '6')
     )
   ) {
-    throw Object.assign(new Error('DePIN protocol 5 requires one request object'), {
+    throw Object.assign(new Error('DePIN protocol 6 requires one request object'), {
       code: -8,
-      data: { depin_error: 'unsupported_protocol', expected_protocol: 5 },
+      data: { depin_error: 'unsupported_protocol', expected_protocol: 6 },
     });
   }
   return request;
@@ -102,15 +102,15 @@ export function createDepinNodeRouter<T extends RpcNode>(healthyNodes: () => T[]
     if (!promise) {
       discoveredAt.set(node, Date.now());
       promise = (async () => {
-        const reply = await node.rpc('depingetmsginfo', [{ protocol: 5, request_id: randomId(), timestamp_ms: Date.now() }]);
+        const reply = await node.rpc('depingetmsginfo', [{ protocol: 6, request_id: randomId(), timestamp_ms: Date.now() }]);
         if (
-          reply?.protocol !== 5 ||
+          reply?.protocol !== 6 ||
           typeof reply.network !== 'string' ||
           typeof reply.pool_pubkey !== 'string' ||
           typeof reply.pool_root !== 'string' ||
           typeof reply.instance_id !== 'string'
         )
-          throw new Error('Node has no RPC 5 pool identity');
+          throw new Error('Node has no RPC 6 pool identity');
         identities.set(node, reply);
       })().finally(() => pending.delete(node));
       pending.set(node, promise);
@@ -137,7 +137,7 @@ export function createDepinNodeRouter<T extends RpcNode>(healthyNodes: () => T[]
     if (!found)
       throw Object.assign(new Error('DePIN service_mismatch: target pool or instance is unavailable; refresh bootstrap'), {
         code: -32600,
-        data: { depin_error: 'service_mismatch', expected_protocol: 5 },
+        data: { depin_error: 'service_mismatch', expected_protocol: 6 },
       });
     return found;
   };

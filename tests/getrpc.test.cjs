@@ -81,7 +81,7 @@ describe('getRPC', () => {
     expect(() => getRPC('user', 'pass', '')).toThrow(/Syntax error/);
   });
 
-  test('methods catalog matches the DePIN protocol 5 additions and removals', () => {
+  test('methods catalog matches the DePIN protocol 6 additions and removals', () => {
     for (const m of [
       'depinchallenge',
       'depindecrypt',
@@ -114,20 +114,20 @@ describe('assertRpcGenesis', () => {
   });
 });
 
-test('named RPC 5 parameters and exact integers pass through unchanged', async () => {
+test('named RPC 6 parameters and exact integers pass through unchanged', async () => {
   mockFetchOnce({ok:true,json:async()=>({result:{ok:true},error:null})});
   const rpc=getRPC('user','pass','http://127.0.0.1:19001');
-  await rpc('depingetmsginfo',{request:{protocol:5,request_id:'11'.repeat(32),timestamp_ms:9007199254740993n}});
+  await rpc('depingetmsginfo',{request:{protocol:6,request_id:'11'.repeat(32),timestamp_ms:9007199254740993n}});
   expect(global.fetch.mock.calls[0][1].body).toContain('"timestamp_ms":9007199254740993');
   expect(global.fetch.mock.calls[0][1].body).toContain('"params":{"request":');
 });
 
 test('HTTP error data retains the node recovery reason',async()=>{
   mockFetchOnce({ok:false,status:400,statusText:'Bad Request',json:async()=>({error:{code:-32600,message:'Wrong service',data:{depin_error:'service_mismatch'}}})});
-  await expect(getRPC('user','pass','http://127.0.0.1:19001')('depinchallenge',[{protocol:5}])).rejects.toMatchObject({error:{code:-32600,data:{depin_error:'service_mismatch'}}});
+  await expect(getRPC('user','pass','http://127.0.0.1:19001')('depinchallenge',[{protocol:6}])).rejects.toMatchObject({error:{code:-32600,data:{depin_error:'service_mismatch'}}});
 });
 
 test('equal duplicate JSON fields in a DePIN response never reach the caller as a result',async()=>{
-  global.fetch=jest.fn(async()=>({ok:true,text:async()=>'{"result":{"protocol":5,"protocol":5}}'}));
-  await expect(getRPC('user','pass','http://127.0.0.1:19001')('depingetmsginfo',[{protocol:5}])).rejects.toMatchObject({type:'ServerUnreachable'});
+  global.fetch=jest.fn(async()=>({ok:true,text:async()=>'{"result":{"protocol":6,"protocol":6}}'}));
+  await expect(getRPC('user','pass','http://127.0.0.1:19001')('depingetmsginfo',[{protocol:6}])).rejects.toMatchObject({type:'ServerUnreachable'});
 });

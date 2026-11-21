@@ -54,7 +54,7 @@ export function stringifyRpcJson(value: unknown): string {
   return result;
 }
 
-// DePIN protocol 5 uses this same authenticated HTTP JSON-RPC transport. The
+// DePIN protocol 6 uses this same authenticated HTTP JSON-RPC transport. The
 // former raw-TCP gateway and its dedicated port were removed from the node.
 
 function throwSyntaxError() {

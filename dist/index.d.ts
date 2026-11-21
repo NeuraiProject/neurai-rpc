@@ -33,6 +33,7 @@ interface IMethods {
     depingetmsginfo: string;
     depinlistsections: string;
     depinmcpstatus: string;
+    depinopenmsg: string;
     depinpoolpkey: string;
     depinpoolstats: string;
     depinreceivemsg: string;
@@ -227,11 +228,11 @@ interface IMethods {
 declare const methods: IMethods;
 
 /** Transport types only. Build and verify signatures with neurai-depin-msg. */
-declare const DEPIN_RPC_PROTOCOL: 5;
+declare const DEPIN_RPC_PROTOCOL: 6;
 declare const DEPIN_REMOTE_METHODS: readonly ["depingetmsginfo", "depinpoolstats", "depinmcpstatus", "depinchallenge", "depinreceivemsg", "depinreceiveseq", "depinlistsections", "depinclearmsg", "depinsubmitmsg", "depingetancestorrecipients"];
 type DepinRemoteMethod = (typeof DEPIN_REMOTE_METHODS)[number];
 interface DepinBootstrapRequest {
-    protocol: 5;
+    protocol: 6;
     request_id: string;
     timestamp_ms: number | bigint;
 }
@@ -259,7 +260,7 @@ type DepinRpcParams = [DepinBootstrapRequest | DepinRpcRequest] | {
     request: DepinBootstrapRequest | DepinRpcRequest;
 };
 interface DepinRpcResponse {
-    protocol: 5;
+    protocol: 6;
     network: string;
     pool_pubkey: string;
     pool_root: string;

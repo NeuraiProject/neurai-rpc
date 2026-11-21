@@ -85,9 +85,6 @@ Examples:
 ## addtagtoaddress
 &nbsp;<br/>  addtagtoaddress tag_name to_address (change_address) (asset_data)
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Assign a tag to a address
 
 Arguments:
@@ -155,9 +152,6 @@ Examples:
 ## checkaddressrestriction
 &nbsp;<br/>  checkaddressrestriction address restricted_name
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Checks to see if an address has been frozen by the given restricted asset
 
 Arguments:
@@ -175,9 +169,6 @@ Examples:
 ## checkaddresstag
 &nbsp;<br/>  checkaddresstag address tag_name
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Checks to see if an address has the given tag
 
 Arguments:
@@ -194,9 +185,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## checkdepinvalidity
 &nbsp;<br/>  checkdepinvalidity "asset_name" "address"
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Check if a DEPIN asset is valid/active for a specific address
 
@@ -219,9 +207,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## checkglobalrestriction
 &nbsp;<br/>  checkglobalrestriction restricted_name
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 Checks to see if a restricted asset is globally frozen
 
@@ -259,9 +244,6 @@ Examples:
 ## clearmessages
 &nbsp;<br/>  clearmessages
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
-
 Delete current database of messages
 
 Result:[
@@ -275,9 +257,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## closedepin
 &nbsp;<br/>  closedepin "asset_name" ("change_address")
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Close transfers of a DEPIN asset (owner only): the asset becomes soulbound
 again and only the owner can move it. Valid from the open state; takes effect
@@ -830,101 +809,201 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## depinchallenge
 &nbsp;<br/>  depinchallenge request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depinclearmsg
 &nbsp;<br/>  depinclearmsg request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depindecrypt
 &nbsp;<br/>  depindecrypt "address" "encrypted"
 
-Decrypts an encrypted DePIN reply with a wallet key. Verify the reply's poolsig before using this method; depindecrypt does not verify it.
+Open an encrypted DePIN reply (depinchallenge, depinreceivemsg, ...) with a
+wallet key: the client half of the transport layer, for scripting with
+neurai-cli. It only decrypts. Verify the whole reply first, poolsig and
+request_hash included; this RPC does not, and what it returns is not
+authentic until that is done. Messages are opened with depinopenmsg.
+
+Arguments:
+1. "address"    (string, required) Wallet address the reply was encrypted for
+2. "encrypted"  (string, required) The reply's "encrypted" hex
 
 Result:
-The decrypted JSON value, or a string when the plaintext is not JSON.
+The decrypted JSON value (a string if the plaintext is not JSON)
+
+Examples:
+> neurai-cli depindecrypt "NXholder..." "<hex>"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depindecrypt", "params": ["NXholder...", "<hex>"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## depingetancestorrecipients
 &nbsp;<br/>  depingetancestorrecipients request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depingetmsg
 &nbsp;<br/>  depingetmsg "token" ( "fromaddress" )
 
-Uses the local node wallet to decrypt messages from the local DePIN pool. The optional address must belong to the wallet and hold the requested token or a related branch token.
+Retrieve and decrypt this node's pool messages for your wallet addresses
+
+Reads the local pool only (-depinmsg must be enabled on this node). To read
+a remote pool, query its depinreceivemsg and decrypt client-side.
+
+Arguments:
+1. "token"        (string, required) Token name. May be a section (sub-asset) such as
+                    "&TOKEN/GENERAL"; only that section's subtree is returned
+2. "fromaddress"  (string, optional) Decrypt only with this wallet address
+
+Result:
+[
+  {
+    "recipient": "address",      (string) Recipient address (your address)
+    "sender": "address",         (string) Sender address
+    "token": "name",             (string) Token/section the message belongs to
+    "message": "text",           (string) Decrypted message
+    "message_type": "private|group", (string) Message type (private=1-to-1, group=broadcast)
+    "timestamp": n,              (numeric) Unix timestamp
+    "date": "YYYY-MM-DD HH:MM:SS", (string) Formatted date
+    "expires": "YYYY-MM-DD HH:MM:SS" (string) Expiration date
+  },
+  ...
+]
+
+Examples:
+> neurai-cli depingetmsg "&MYTOKEN"
+ (all wallet addresses)
+> neurai-cli depingetmsg "&MYTOKEN" "NXyouraddress..."
+ (specific address)
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depingetmsg", "params": ["&MYTOKEN"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## depingetmsginfo
 &nbsp;<br/>  depingetmsginfo request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Bootstrap fields: protocol=5, request_id (32 random bytes in lowercase hex), timestamp_ms (integer milliseconds). Verify the response with the local request hash, expected genesis and pinned pool key before using its context.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depinlistsections
 &nbsp;<br/>  depinlistsections request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depinmcpstatus
 &nbsp;<br/>  depinmcpstatus request
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+&nbsp;<br> &nbsp;<br/>
+## depinopenmsg
+&nbsp;<br/>  depinopenmsg "address" message
 
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+Open a DePIN message, as served by depinreceivemsg or depinreceiveseq, with a
+wallet key, the way its recipient reads it: the public key belongs to the
+sender, the signature is valid, and the envelope opens under the header of
+the message. The envelope only opens with the header it was made for.
+Check that the message is in the section you are reading: its token is part
+of what is verified, not of what is chosen.
+
+Arguments:
+1. "address"   (string, required) Wallet address the message is encrypted for
+2. message     (object, required) The message as served:
+   {
+     "token": "name",                 (string, required)
+     "sender": "address",             (string, required)
+     "timestamp": n,                    (numeric, required)
+     "message_type": "private|group", (string, required)
+     "encrypted_payload_hex": "hex",  (string, required)
+     "signature_hex": "hex",          (string, required)
+     "sender_pubkey_hex": "hex"       (string, optional) Looked up on chain when absent
+   }
+
+Result:
+"text"        (string) The text of the message
+
+Examples:
+> neurai-cli depinopenmsg "NXholder..." '{"token":"&TEST",...}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinopenmsg", "params": ["NXholder...", {"token":"&TEST",...}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 &nbsp;<br> &nbsp;<br/>
 ## depinpoolpkey
 &nbsp;<br/>  depinpoolpkey
 
-Wallet-only operator helper that derives the dedicated DePIN pool public key from the loaded service wallet.
+Returns the public key of the DePIN pool address from the internal wallet.
+This command only works if the wallet is loaded and unlocked at node startup.
+
+Derived path:
+  Mainnet:  m/44'/1900'/200'/0/0
+  Testnet:  m/44'/1'/200'/1/0
+  Regtest:  m/44'/1'/200'/0/0
 
 Result:
 {
-  "pubkey": "hex",
-  "address": "address",
-  "path": "derivation_path"
+  "pubkey": "hex",           (string) Public key in hex format
+  "address": "address",      (string) Corresponding Neurai address
+  "path": "derivation_path"  (string) BIP44 derivation path used
 }
+
+Examples:
+> neurai-cli depinpoolpkey
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinpoolpkey", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## depinpoolstats
 &nbsp;<br/>  depinpoolstats request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depinreceivemsg
 &nbsp;<br/>  depinreceivemsg request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depinreceiveseq
 &nbsp;<br/>  depinreceiveseq request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## depinsendmsg
 &nbsp;<br/>  depinsendmsg "token" "message" "fromaddress"
 
-Uses the local node wallet to sign and encrypt a message for eligible recipients, then adds it to the local DePIN pool. Remote host and port parameters were removed in protocol 2.
+Encrypt, sign and add a message to this node's DePIN pool
+
+The pool must be enabled on this node (-depinmsg) and the wallet must hold
+the token, or one of its ancestors, at fromaddress. To publish through a
+remote node, prepare the message client-side and call its depinsubmitmsg.
+
+Arguments:
+1. "token"        (string, required) Token name. May be a section (sub-asset) such as
+                  "&TOKEN/GENERAL": recipients are the active holders of the section
+                  and of every ancestor up to the pool root; sending is authorized by
+                  holding the section or any ancestor.
+2. "message"      (string, required) Message to send (max 1KB)
+3. "fromaddress"  (string, required) Wallet address used for signing/encryption
+
+Result:
+{
+  "result": "success",          (string) Status
+  "hash": "hash",                (string) Message hash
+  "token": "name",               (string) Token/section the message was sent to
+  "ancestors": [...],           (array) Ancestor chain whose holders form the recipient set
+  "recipients": n,              (numeric) Number of recipients
+  "skipped_no_pubkey": n,       (numeric) Holders skipped for lacking a revealed public key
+  "skipped_restricted": n,      (numeric) Holders skipped as frozen or self-revoked
+  "timestamp": n                (numeric) Message timestamp
+}
+
+Examples:
+> neurai-cli depinsendmsg "&MYTOKEN" "Hello team!" "NXsender..."
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinsendmsg", "params": ["&MYTOKEN", "Hello team!", "NXsender..."] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## depinsignrpc
-&nbsp;<br/>  depinsignrpc "method" request
-Local unlocked-wallet helper: sign a complete RPC 5 request. Returns request, preimage and request_hash. Never expose this wallet helper through a public HTTP/WSS proxy.
+&nbsp;<br/>  depinsignrpc method request
+Sign a complete protocol 6 request for the explicit remote destination. Returns request, preimage and request_hash.
 &nbsp;<br> &nbsp;<br/>
 ## depinsubmitmsg
 &nbsp;<br/>  depinsubmitmsg request
-
-DePIN RPC protocol 5. Exactly one request object, passed as [request] or {"request": request}. Legacy positional arguments and protocols 2/3/4 are rejected.
-Request fields: protocol, network (genesis), pool_pubkey, pool_root, instance_id, membership_revision, request_id, timestamp_ms, token, address, challenge, args, signature. Every private operation signs its method, target identity, revision and arguments. Public authentication fields are empty. Replies sign the exact request hash and served membership metadata. Verify before decoding/decrypting. See DEPIN_EXAMPLES.md for method-specific args and neurai-depin-msg integration.
+DePIN protocol 6. One JSON object; legacy signatures are rejected.
+See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
 &nbsp;<br> &nbsp;<br/>
 ## disconnectnode
 &nbsp;<br/>  disconnectnode "[address]" [nodeid]
@@ -1134,9 +1213,6 @@ Examples:
 ## freezeaddress
 &nbsp;<br/>  freezeaddress asset_name address (change_address) (asset_data)
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Freeze an address from transferring a restricted asset
 
 Arguments:
@@ -1157,9 +1233,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## freezedepin
 &nbsp;<br/>  freezedepin "asset_name" "address" ("change_address")
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Freeze a DEPIN asset for a specific address (owner only)
 
@@ -1182,9 +1255,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## freezerestrictedasset
 &nbsp;<br/>  freezerestrictedasset asset_name (change_address) (asset_data)
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 Freeze all trading for a specific restricted asset
 
@@ -1560,9 +1630,6 @@ Examples:
 ## getassetdata
 &nbsp;<br/>  getassetdata "asset_name"
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Returns assets metadata if that asset exists
 
 Arguments:
@@ -1714,6 +1781,14 @@ Result:
     "activation_height": n, (numeric or null) scheduled height, null when unscheduled
     "active_at_tip": b,     (boolean) whether the current block uses profile 2
     "active_for_next_block": b (boolean) whether a candidate block uses profile 2
+  },
+  "signature_opcodes": {    (object) activation of the optional signature opcodes, which share one height
+    "activation_height": n, (numeric or null) scheduled height, null when unscheduled
+    "active_at_tip": b,     (boolean) whether the current block accepts them
+    "active_for_next_block": b, (boolean) whether a candidate block accepts them
+    "opcodes": {            (object) whether each opcode is enabled on this network
+      "checksigfromstack": b, "checksig_ed25519": b, "checksigadd": b, "checksig_p256": b
+    }
   },
   "pruneheight": xxxxxx,    (numeric) lowest-height complete block stored (only present if pruning is enabled)
   "automatic_pruning": xx,  (boolean) whether automatic pruning is enabled (only present if pruning is enabled)
@@ -1916,7 +1991,7 @@ Result:
   "coinbasevalue" : n,              (numeric) maximum allowable input to coinbase transaction, including the generation award and transaction fees (in satoshis)
   "coinbasetxn" : { ... },          (json object) information for coinbase transaction
   "target" : "xxxx",                (string) The hash target
-  "mintime" : xxx,                  (numeric) The minimum timestamp appropriate for next block time in seconds since epoch (Jan 1 1970 GMT)
+  "mintime" : xxx,                  (numeric) The minimum timestamp appropriate for next block time in seconds since epoch (Jan 1 1970 GMT), after the median time past and within the consensus cleanup bounds
   "mutable" : [                     (array of string) list of ways the block template may be changed
      "value"                          (string) A way the block template may be changed, e.g. 'time', 'transactions', 'prevblock'
      ,...
@@ -1937,9 +2012,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## getcacheinfo
 &nbsp;<br/>  getcacheinfo
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Result:
 [
@@ -2443,7 +2515,7 @@ Result (for verbose=false):
 Result (for verbose=true):
 {                           (json object)
   "transactionid" : {       (json object)
-    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted.
+    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted. From the NIP-028 height on it also counts the weight of the script work (Poseidon and OP_CHECKASSETAUTH).
     "fee" : n,              (numeric) transaction fee in XNA
     "modifiedfee" : n,      (numeric) transaction fee with fee deltas used for mining priority
     "time" : n,             (numeric) local time transaction entered pool in seconds since 1 Jan 1970 GMT
@@ -2455,6 +2527,7 @@ Result (for verbose=true):
     "ancestorsize" : n,     (numeric) virtual transaction size of in-mempool ancestors (including this one)
     "ancestorfees" : n,     (numeric) modified fees (see above) of in-mempool ancestors (including this one)
     "poseidonwork" : n,     (numeric) reserved Poseidon permutations for this transaction
+    "assetauthwork" : n,    (numeric) OP_CHECKASSETAUTH work units of this transaction
     "wtxid" : hash,         (string) hash of serialized transaction, including witness data
     "depends" : [           (array) unconfirmed transactions used as inputs for this transaction
         "transactionid",    (string) parent transaction id
@@ -2485,7 +2558,7 @@ Result (for verbose=false):
 Result (for verbose=true):
 {                           (json object)
   "transactionid" : {       (json object)
-    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted.
+    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted. From the NIP-028 height on it also counts the weight of the script work (Poseidon and OP_CHECKASSETAUTH).
     "fee" : n,              (numeric) transaction fee in XNA
     "modifiedfee" : n,      (numeric) transaction fee with fee deltas used for mining priority
     "time" : n,             (numeric) local time transaction entered pool in seconds since 1 Jan 1970 GMT
@@ -2497,6 +2570,7 @@ Result (for verbose=true):
     "ancestorsize" : n,     (numeric) virtual transaction size of in-mempool ancestors (including this one)
     "ancestorfees" : n,     (numeric) modified fees (see above) of in-mempool ancestors (including this one)
     "poseidonwork" : n,     (numeric) reserved Poseidon permutations for this transaction
+    "assetauthwork" : n,    (numeric) OP_CHECKASSETAUTH work units of this transaction
     "wtxid" : hash,         (string) hash of serialized transaction, including witness data
     "depends" : [           (array) unconfirmed transactions used as inputs for this transaction
         "transactionid",    (string) parent transaction id
@@ -2519,7 +2593,7 @@ Arguments:
 
 Result:
 {                           (json object)
-    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted.
+    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted. From the NIP-028 height on it also counts the weight of the script work (Poseidon and OP_CHECKASSETAUTH).
     "fee" : n,              (numeric) transaction fee in XNA
     "modifiedfee" : n,      (numeric) transaction fee with fee deltas used for mining priority
     "time" : n,             (numeric) local time transaction entered pool in seconds since 1 Jan 1970 GMT
@@ -2531,6 +2605,7 @@ Result:
     "ancestorsize" : n,     (numeric) virtual transaction size of in-mempool ancestors (including this one)
     "ancestorfees" : n,     (numeric) modified fees (see above) of in-mempool ancestors (including this one)
     "poseidonwork" : n,     (numeric) reserved Poseidon permutations for this transaction
+    "assetauthwork" : n,    (numeric) OP_CHECKASSETAUTH work units of this transaction
     "wtxid" : hash,         (string) hash of serialized transaction, including witness data
     "depends" : [           (array) unconfirmed transactions used as inputs for this transaction
         "transactionid",    (string) parent transaction id
@@ -2841,7 +2916,7 @@ Result: (for verbose = false):
 Result: (for verbose = true):
 {                           (json object)
   "transactionid" : {       (json object)
-    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted.
+    "size" : n,             (numeric) virtual transaction size as defined in BIP 141. This is different from actual serialized size for witness transactions as witness data is discounted. From the NIP-028 height on it also counts the weight of the script work (Poseidon and OP_CHECKASSETAUTH).
     "fee" : n,              (numeric) transaction fee in XNA
     "modifiedfee" : n,      (numeric) transaction fee with fee deltas used for mining priority
     "time" : n,             (numeric) local time transaction entered pool in seconds since 1 Jan 1970 GMT
@@ -2853,6 +2928,7 @@ Result: (for verbose = true):
     "ancestorsize" : n,     (numeric) virtual transaction size of in-mempool ancestors (including this one)
     "ancestorfees" : n,     (numeric) modified fees (see above) of in-mempool ancestors (including this one)
     "poseidonwork" : n,     (numeric) reserved Poseidon permutations for this transaction
+    "assetauthwork" : n,    (numeric) OP_CHECKASSETAUTH work units of this transaction
     "wtxid" : hash,         (string) hash of serialized transaction, including witness data
     "depends" : [           (array) unconfirmed transactions used as inputs for this transaction
         "transactionid",    (string) parent transaction id
@@ -3157,9 +3233,6 @@ Examples:
 ## getsnapshot
 &nbsp;<br/>  getsnapshot "asset_name" block_height
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Returns details for the asset snapshot, at the specified height
 
 Arguments:
@@ -3440,9 +3513,6 @@ Returns the server's total unconfirmed balance
 ## getverifierstring
 &nbsp;<br/>  getverifierstring restricted_name
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Retrieve the verifier string that belongs to the given restricted asset
 
 Arguments:
@@ -3673,9 +3743,6 @@ Import using the json rpc call
 ## issue
 &nbsp;<br/>  issue "asset_name" qty "( to_address )" "( change_address )" ( units ) ( reissuable ) ( has_ipfs ) "( ipfs_hash )"
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Issue an asset, subasset or unique asset.
 Asset name must not conflict with any existing asset.
 Unit as the number of decimals precision for the asset (0 for whole units ("1"), 8 for max precision ("1.00000000")
@@ -3708,9 +3775,6 @@ Examples:
 ## issuequalifierasset
 &nbsp;<br/>  issuequalifierasset "asset_name" qty "( to_address )" "( change_address )" ( has_ipfs ) "( ipfs_hash )"
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Issue an qualifier or sub qualifier asset
 If the '#' character isn't added, it will be added automatically
 Amount is a number between 1 and 10
@@ -3742,9 +3806,6 @@ Examples:
 ## issuerestrictedasset
 &nbsp;<br/>  issuerestrictedasset "asset_name" qty "verifier" "to_address" "( change_address )" (units) ( reissuable ) ( has_ipfs ) "( ipfs_hash )"
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Issue a restricted asset.
 Restricted asset names must not conflict with any existing restricted asset.
 Restricted assets have units set to 0.
@@ -3775,9 +3836,6 @@ Examples:
 ## issueunique
 &nbsp;<br/>  issueunique "root_name" [asset_tags] ( [ipfs_hashes] ) "( to_address )" "( change_address )"
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Issue unique asset(s).
 root_name must be an asset you own.
 An asset will be created for each element of asset_tags.
@@ -3801,9 +3859,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## isvalidverifierstring
 &nbsp;<br/>  isvalidverifierstring verifier_string
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 Checks to see if the given verifier string is valid
 
@@ -3864,9 +3919,6 @@ As json rpc call
 ## listaddressesbyasset
 &nbsp;<br/>  listaddressesbyasset "asset_name" (onlytotal) (count) (start)
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Returns a list of all address that own the given asset (with balances)
 Or returns the total size of how many address own the given asset
 Arguments:
@@ -3888,9 +3940,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## listaddressesfortag
 &nbsp;<br/>  listaddressesfortag tag_name
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 List all addresses that have been assigned a given tag
 
@@ -3935,9 +3984,6 @@ Examples:
 ## listaddressrestrictions
 &nbsp;<br/>  listaddressrestrictions address
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 List all assets that have frozen this address
 
 Arguments:
@@ -3955,9 +4001,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## listassetbalancesbyaddress
 &nbsp;<br/>  listassetbalancesbyaddress "address" (onlytotal) (count) (start)
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Returns a list of all asset balances for an address.
 
@@ -3981,9 +4024,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## listassets
 &nbsp;<br/>  listassets "( asset )" ( verbose ) ( count ) ( start )
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Returns a list of all assets
 
@@ -4034,9 +4074,6 @@ Examples:
 ## listdepinaddresses
 &nbsp;<br/>  listdepinaddresses "asset_name" (count) (start)
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Returns a list of addresses that own the given asset AND have a revealed public key on the blockchain.
 This is useful for DePIN messaging systems where only addresses with revealed public keys can participate.
 
@@ -4064,9 +4101,6 @@ Examples:
 ## listdepinholders
 &nbsp;<br/>  listdepinholders "asset_name"
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Returns all addresses holding a DEPIN asset with validity status
 
 DEPIN assets are soulbound (non-transferable except by owner) and can be frozen/revoked
@@ -4091,9 +4125,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## listglobalrestrictions
 &nbsp;<br/>  listglobalrestrictions
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 List all global restricted assets
 
@@ -4142,9 +4173,6 @@ As a json rpc call
 &nbsp;<br> &nbsp;<br/>
 ## listmyassets
 &nbsp;<br/>  listmyassets "( asset )" ( verbose ) ( count ) ( start ) (confs)
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Returns a list of all asset that are owned by this wallet
 
@@ -4356,9 +4384,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## listtagsforaddress
 &nbsp;<br/>  listtagsforaddress address
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 List all tags assigned to an address
 
@@ -4580,9 +4605,6 @@ As a json rpc call
 ## opendepin
 &nbsp;<br/>  opendepin "asset_name" ("change_address")
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Open transfers of a DEPIN asset (owner only): while open, holders can move
 the asset like a regular asset without the owner token. Transfers from addresses
 frozen by the owner or self-revoked stay rejected. Valid from the closed state;
@@ -4686,9 +4708,6 @@ Examples:
 ## purgesnapshot
 &nbsp;<br/>  purgesnapshot "asset_name" block_height
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Removes details for the asset snapshot, at the specified height
 
 Arguments:
@@ -4708,9 +4727,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## reissue
 &nbsp;<br/>  reissue "asset_name" qty "to_address" "change_address" ( reissuable ) ( new_units) "( new_ipfs )"
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Reissues a quantity of an asset to an owned address if you own the Owner Token
 Can change the reissuable flag during reissuance
@@ -4734,9 +4750,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## reissuerestrictedasset
 &nbsp;<br/>  reissuerestrictedasset "asset_name" qty to_address ( change_verifier ) ( "new_verifier" ) "( change_address )" ( new_units ) ( reissuable ) "( new_ipfs )"
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 Reissue an already created restricted asset
 Reissuable is true/false for whether additional asset quantity can be created and if the verifier string can be changed
@@ -4780,9 +4793,6 @@ As a JSON-RPC call
 &nbsp;<br> &nbsp;<br/>
 ## removetagfromaddress
 &nbsp;<br/>  removetagfromaddress tag_name to_address (change_address) (asset_data)
-
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
 
 Remove a tag from a address
 
@@ -4920,9 +4930,6 @@ Examples:
 ## sealdepin
 &nbsp;<br/>  sealdepin "asset_name" ("change_address")
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Seal a DEPIN asset (owner only). WARNING: THIS IS IRREVERSIBLE.
 A sealed asset is soulbound like a closed one, but no transfer state operation
 (open, close or seal) is ever accepted for it again. Only valid from the closed
@@ -4942,9 +4949,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## selfrevokedepin
 &nbsp;<br/>  selfrevokedepin "asset_name"
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Self-revoke a DEPIN asset held in this wallet
 
@@ -5090,9 +5094,6 @@ As a json rpc call
 &nbsp;<br> &nbsp;<br/>
 ## sendmessage
 &nbsp;<br/>  sendmessage "channel_name" "ipfs_hash" (expire_time)
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
 
 Creates and broadcasts a message transaction to the network for a channel this wallet owns
 Arguments:
@@ -5406,9 +5407,6 @@ Examples:
 ## subscribetochannel
 &nbsp;<br/>  subscribetochannel
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
-
 Subscribe to a certain message channel
 
 Arguments:
@@ -5443,6 +5441,9 @@ Result:
  {
   "txid"           (string) The transaction hash in hex
   "allowed"        (boolean) If the mempool allows this tx to be inserted
+  "vsize"          (numeric) Virtual size used for the fee, with the weight of the script work
+                   from the NIP-028 height on. Only present when it is final: from that height,
+                   once the scripts ran (also when the fee is short)
   "reject-reason"  (string) Rejection string (only present when 'allowed' is false)
  }
 ]
@@ -5463,9 +5464,6 @@ As a json rpc call
 &nbsp;<br> &nbsp;<br/>
 ## transfer
 &nbsp;<br/>  transfer "asset_name" qty "to_address" "message" expire_time "change_address" "asset_change_address"
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Transfers a quantity of an owned asset to a given address
 Arguments:
@@ -5489,9 +5487,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## transferfromaddress
 &nbsp;<br/>  transferfromaddress "asset_name" "from_address" qty "to_address" "message" expire_time "xna_change_address" "asset_change_address"
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Transfer a quantity of an owned asset in a specific address to a given address
 Arguments:
@@ -5517,9 +5512,6 @@ Examples:
 ## transferfromaddresses
 &nbsp;<br/>  transferfromaddresses "asset_name" ["from_addresses"] qty "to_address" "message" expire_time "xna_change_address" "asset_change_address"
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
-
 Transfer a quantity of an owned asset in specific address(es) to a given address
 Arguments:
 1. "asset_name"               (string, required) name of asset
@@ -5544,9 +5536,6 @@ Examples:
 ## transferqualifier
 &nbsp;<br/>  transferqualifier "qualifier_name" qty "to_address" ("change_address") ("message") (expire_time)
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Transfer a qualifier asset owned by this wallet to the given address
 Arguments:
 1. "qualifier_name"           (string, required) name of qualifier asset
@@ -5569,9 +5558,6 @@ Examples:
 ## unfreezeaddress
 &nbsp;<br/>  unfreezeaddress asset_name address (change_address) (asset_data)
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Unfreeze an address from transferring a restricted asset
 
 Arguments:
@@ -5592,9 +5578,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## unfreezedepin
 &nbsp;<br/>  unfreezedepin "asset_name" "address" ("change_address")
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0002.mediawiki
 
 Unfreeze a DEPIN asset for a specific address (owner only)
 
@@ -5618,9 +5601,6 @@ Examples:
 ## unfreezerestrictedasset
 &nbsp;<br/>  unfreezerestrictedasset asset_name (change_address) (asset_data)
 
-THIS COMMAND IS NOT YET ACTIVE! Restricted assets must be active
-
-
 Unfreeze all trading for a specific restricted asset
 
 Arguments:
@@ -5640,9 +5620,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## unsubscribefromchannel
 &nbsp;<br/>  unsubscribefromchannel
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
 
 Unsubscribe from a certain message channel
 
@@ -5687,10 +5664,6 @@ Result:
   "ismine" : true|false,        (boolean) If the address is yours or not
   "iswatchonly" : true|false,   (boolean) If the address is watchonly
   "isscript" : true|false,      (boolean) If the key is a script
-  "isauthscript" : true,        (boolean, optional) Only for AuthScript witness addresses (witness v1, v2 or v3)
-  "witness_version" : n,        (numeric, optional) AuthScript witness version: 1 (generic AuthScript, nc1p.../tnc1p...), 2 (strict post-quantum, pq1z.../tpq1z...) or 3 (strict ECDSA, nq1r.../tnq1r...)
-  "family" : "family",          (string, optional) AuthScript family: "authscript" (v1; the commitment does not reveal the authentication type), "pq" (v2) or "ecdsa" (v3)
-  "commitment" : "hex",         (string, optional) Strict addresses (v2/v3) only: the 32-byte AuthScript commitment as a uint256 hex string (byte-reversed with respect to the scriptPubKey)
   "script" : "type"             (string, optional) The output script type. Possible types: nonstandard, pubkey, pubkeyhash, scripthash, multisig, nulldata, witness_v0_keyhash, witness_v0_scripthash
   "hex" : "hex",                (string, optional) The redeemscript for the p2sh address
   "addresses"                   (string, optional) Array of addresses associated with the known redeemscript
@@ -5708,8 +5681,8 @@ Result:
 }
 
 Examples:
-> neurai-cli validateaddress "NLhdtwjgrcEkRqjJZkRY4sjhkJ93EytLeE"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "validateaddress", "params": ["NLhdtwjgrcEkRqjJZkRY4sjhkJ93EytLeE"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli validateaddress "1PSSGeFHDnKNxiEyFrD1wcEaHr9hrQDDWc"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "validateaddress", "params": ["1PSSGeFHDnKNxiEyFrD1wcEaHr9hrQDDWc"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## verifychain
@@ -5841,9 +5814,6 @@ Result:
 ## viewallmessagechannels
 &nbsp;<br/>  viewallmessagechannels
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
-
 View all message channels the wallet is subscribed to
 
 Result:[
@@ -5858,9 +5828,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## viewallmessages
 &nbsp;<br/>  viewallmessages
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
 
 View all messages that the wallet contains
 
@@ -5881,9 +5848,6 @@ Examples:
 ## viewmyrestrictedaddresses
 &nbsp;<br/>  viewmyrestrictedaddresses
 
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
-
 View all addresses this wallet owns that have been restricted
 
 Result:
@@ -5901,9 +5865,6 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## viewmytaggedaddresses
 &nbsp;<br/>  viewmytaggedaddresses
-
-THIS COMMAND IS NOT YET ACTIVE!
-https://github.com/NeuraiProject/rips/blob/master/rip-0005.mediawiki
 
 View all addresses this wallet owns that have been tagged
 

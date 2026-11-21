@@ -1,6 +1,6 @@
 {
   "name": "@neuraiproject/neurai-rpc",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Helps you access your Neurai full node using RPC from JavaScript",
   "types": "dist/index.d.ts",
   "type": "module",
@@ -33,6 +33,7 @@
   "scripts": {
     "build": "tsup",
     "test": "jest",
+    "test:package": "npm run build && node scripts/test-package.mjs",
     "create-docs": "node createDocs.mjs"
   },
   "repository": {

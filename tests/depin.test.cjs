@@ -1,6 +1,6 @@
 const { createDepinNodeRouter, getDepinRequest, DEPIN_REMOTE_METHODS, stringifyRpcJson, parseRpcJson } = require('../dist/index.cjs');
 const crypto = require('node:crypto');
-const id = (n) => ({ protocol: 5, network: 'aa'.repeat(32), pool_pubkey: n.repeat(66), pool_root: '&POOL', instance_id: n.repeat(64) });
+const id = (n) => ({ protocol: 6, network: 'aa'.repeat(32), pool_pubkey: n.repeat(66), pool_root: '&POOL', instance_id: n.repeat(64) });
 const params = (identity) => [
   {
     ...identity,
@@ -18,11 +18,11 @@ test('catalog includes sequence reads and excludes removed signers', () => {
   expect(DEPIN_REMOTE_METHODS).toContain('depinreceiveseq');
   expect(DEPIN_REMOTE_METHODS).not.toContain('depinsignrpc');
 });
-test('request shape requires exactly one RPC 5 object, without rewriting it', () => {
+test('request shape requires exactly one RPC 6 object, without rewriting it', () => {
   const p = params(id('1'));
   expect(getDepinRequest(p)).toBe(p[0]);
   expect(getDepinRequest({ request: p[0] })).toBe(p[0]);
-  for (const bad of [[], [p[0], p[0]], [{ protocol: 2 }], { address: 'x', args: [] }, { request: p[0], extra: 1 }])
+  for (const bad of [[], [p[0], p[0]], [{ protocol: 2 }], [{ protocol: 5 }], { address: 'x', args: [] }, { request: p[0], extra: 1 }])
     expect(() => getDepinRequest(bad)).toThrow();
   expect(stringifyRpcJson(p)).toContain('9007199254740993');
   expect(parseRpcJson(stringifyRpcJson(p))[0].args.cursor.after_seq).toBe('9007199254740993');

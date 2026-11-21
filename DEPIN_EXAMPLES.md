@@ -1,4 +1,4 @@
-# DePIN RPC 5 examples
+# DePIN RPC 6 examples
 
 The messaging SDK implements the binary signing contract. A generic transport call alone does not authenticate a pool reply.
 
@@ -28,7 +28,7 @@ context = page.context;
 const stats = await callDepinRpc({rpc, context, method: 'depinpoolstats'});
 ```
 
-Common request fields are `protocol`, `network`, `pool_pubkey`, `pool_root`, `instance_id`, `membership_revision`, `request_id`, `timestamp_ms`, `token`, `address`, `challenge`, `args`, `signature`. Bootstrap uses only `protocol:5`, `request_id` and `timestamp_ms`.
+Common request fields are `protocol`, `network`, `pool_pubkey`, `pool_root`, `instance_id`, `membership_revision`, `request_id`, `timestamp_ms`, `token`, `address`, `challenge`, `args`, `signature`. Bootstrap uses only `protocol:6`, `request_id` and `timestamp_ms`.
 
 | Method | `args` | Authentication |
 | --- | --- | --- |

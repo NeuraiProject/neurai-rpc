@@ -1,6 +1,6 @@
 # neurai-rpc
 
-HTTP JSON-RPC transport and method catalog for Neurai, including **DePIN RPC 5**.
+HTTP JSON-RPC transport and method catalog for Neurai, including **DePIN RPC 6**.
 
 ```js
 import {getRPC, methods, assertRpcGenesis, TESTNET_GENESIS_HASH} from '@neuraiproject/neurai-rpc';
@@ -21,17 +21,17 @@ await rpc('sendtoaddress', [address, rpcNumber('0.12345678')]); // Local wallet 
 console.log(stringifyRpcJson({after_seq: 9007199254740993n}));
 ```
 
-## DePIN RPC 5
+## DePIN RPC 6
 
-Use `@neuraiproject/neurai-depin-msg` 4.x to build and authenticate requests/replies. This transport does not sign, decrypt or authenticate `poolsig` on the application's behalf.
+Use `@neuraiproject/neurai-depin-msg` 5.x to build and authenticate requests/replies. This transport does not sign, decrypt or authenticate `poolsig` on the application's behalf.
 
-All ten remote messaging methods take exactly one request object (`[request]` or named `{request}`): bootstrap, stats, MCP status, challenge, directory, sections, sequence/timestamp reads, submission and clear. `depinreceiveseq` is the default read path in the messaging SDK. Each addressed operation signs all parameters, target chain/pool/instance, membership revision and a fresh request ID. No RPC 2/3/4 fallback is provided.
+All ten remote messaging methods take exactly one request object (`[request]` or named `{request}`): bootstrap, stats, MCP status, challenge, directory, sections, sequence/timestamp reads, submission and clear. `depinreceiveseq` is the default read path in the messaging SDK. Each addressed operation signs all parameters, target chain/pool/instance, membership revision and a fresh request ID. No RPC 2/3/4/5 fallback is provided.
 
 Bootstrap is also request-bound:
 
 ```js
 const response = await rpc(methods.depingetmsginfo, [{
-  protocol: 5,
+  protocol: 6,
   request_id: random32ByteLowercaseHex,
   timestamp_ms: Date.now(),
 }]);
@@ -40,7 +40,7 @@ const response = await rpc(methods.depingetmsginfo, [{
 
 Local `depinsignrpc(method, request)` replaces the removed `depinsignrequest`, `depinsignchallenge` and `depinsignreadseq` helpers. It belongs only on an unlocked local signing wallet. `depindecrypt`, `depinsendmsg`, `depingetmsg` and `depinpoolpkey` also remain local helpers and must not be publicly exposed merely because they appear in the node catalog.
 
-Legacy and strict ECDSA v3 identities are supported by RPC 5. PQ messaging remains outside this contract. A signature over a directory is the pool's statement, not independent proof of asset ownership.
+Legacy and strict ECDSA v3 identities are supported by RPC 6. PQ messaging remains outside this contract. A signature over a directory is the pool's statement, not independent proof of asset ownership.
 
 See [examples](DEPIN_EXAMPLES.md) and [integration guide](DEPIN_IMPLEMENTATION_GUIDE_EN.md). The package exports request/response/cursor types, `DEPIN_REMOTE_METHODS`, `getDepinRequest` and `createDepinNodeRouter`. The router performs advisory pool/instance discovery, routes a private request only to its exact healthy destination and never broadcasts, rewrites or automatically replays a write. Clients still verify the final signed response.
 

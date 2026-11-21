@@ -1,3 +1,7 @@
+## 0.10.0
+
+DePIN transport now requires RPC protocol 6. Upgrade the messaging client to 5.x and the proxy together. Signed requests target a single pool instance. Clients must verify format-3 envelopes using their network and message or transport context.
+
 # 0.9.1
 
 - Testnet reset of 2026-11-05: `TESTNET_GENESIS_HASH` is now `000000c710413a4265a996d30c86043aedef6a563900f1bc43fea61d5b2dc77d`, so `assertRpcGenesis(rpc, TESTNET_GENESIS_HASH)` rejects a node of the previous testnet. The client and the method catalog are unchanged.
