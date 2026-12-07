@@ -1,3 +1,12 @@
+## 0.11.0
+
+DePIN PQ mode (Neurai `doc/depin-pq-mode.md`). The transport accepts RPC protocol 6 (classic mode) and 7 (PQ mode); a pool serves one of them.
+
+- `getDepinRequest` accepts protocol 7 request objects: public ones in clear and the outer object of sealed ones. Its rejection lists `accepted_protocols: [6, 7]`.
+- New method `depingetkemkeys` in `DEPIN_REMOTE_METHODS`. New types `DepinRpcRequestPQ`, `DepinSealedRequest`, `DepinRpcResponsePQ`, `DepinPoolIdentity`, and `isDepinSealedRequest`.
+- `createDepinNodeRouter` discovers PQ pools (protocol 6, then 7 when the node names it) and routes by `pool_pubkey` (6) or `pool_address` and `transport_key_id` (7). A bootstrap goes to the first node that serves its protocol.
+- Catalog synced with the node: `depingetkemkeys`, `depinkeminfo`, `depinpublishkemkey`, `getpubkey` (`kem_keys`, strict PQ addresses), `depinsignrpc` and `depinpoolpkey` (PQ mode).
+
 ## 0.10.0
 
 DePIN transport now requires RPC protocol 6. Upgrade the messaging client to 5.x and the proxy together. Signed requests target a single pool instance. Clients must verify format-3 envelopes using their network and message or transport context.

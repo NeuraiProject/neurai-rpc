@@ -787,14 +787,14 @@ var methods = {
   decodesilentpaymentcode: "decodesilentpaymentcode",
   /**
    * depinchallenge request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinchallenge: "depinchallenge",
   /**
    * depinclearmsg request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinclearmsg: "depinclearmsg",
   /**
@@ -820,10 +820,16 @@ var methods = {
   depindecrypt: "depindecrypt",
   /**
    * depingetancestorrecipients request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depingetancestorrecipients: "depingetancestorrecipients",
+  /**
+   * depingetkemkeys request
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+   */
+  depingetkemkeys: "depingetkemkeys",
   /**
    * depingetmsg "token" ( "fromaddress" )
    *
@@ -862,20 +868,47 @@ var methods = {
   depingetmsg: "depingetmsg",
   /**
    * depingetmsginfo request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depingetmsginfo: "depingetmsginfo",
   /**
+   * depinkeminfo "address"
+   *
+   * The DePIN reception key (ML-KEM-768) of a wallet address and the state of its registration.
+   * The key is derived from the wallet seed, the network and the address (doc/depin-pq-mode.md).
+   *
+   * Arguments:
+   * 1. "address"   (string, required) A Legacy, strict PQ or strict ECDSA address of this wallet
+   *
+   * Result:
+   * {
+   *   "address": "...",
+   *   "suite": "ML-KEM-768",
+   *   "key_id": "hex",          (string) SHA256 of the key this wallet derives
+   *   "pubkey": "hex",          (string) The key this wallet derives
+   *   "registration": {...},    (object, if any) The registration in the active chain
+   *   "pending_txid": "hex",    (string, if any) An unconfirmed registration sent by this wallet
+   *   "state": "none|pending|confirmed|mismatch",
+   *   "mnemonic_words": n,
+   *   "warning": "..."          (string, if any)
+   * }
+   *
+   * Examples:
+   * > neurai-cli depinkeminfo "taddress"
+   * > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinkeminfo", "params": ["taddress"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+   */
+  depinkeminfo: "depinkeminfo",
+  /**
    * depinlistsections request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinlistsections: "depinlistsections",
   /**
    * depinmcpstatus request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinmcpstatus: "depinmcpstatus",
   /**
@@ -927,6 +960,18 @@ var methods = {
    *   "path": "derivation_path"  (string) BIP44 derivation path used
    * }
    *
+   * With -depinmode=pq the pool is the strict PQ address of m_pq/100'/C'/200'/0'/slot'
+   * (C = 1900 on mainnet, 1 elsewhere; slot from -depinidentityslot), see doc/depin-pq-mode.md:
+   * {
+   *   "mode": "pq",
+   *   "address": "address",      (string) Strict PQ address of the pool
+   *   "pubkey": "hex",           (string) Its ML-DSA-44 public key
+   *   "slot": n,                 (numeric) Identity slot
+   *   "path": "derivation_path", (string) Derivation path used
+   *   "transport_kem_suite": "ML-KEM-768",
+   *   "transport_key_id": "hex"  (string) SHA256 of the transport key the descriptor announces
+   * }
+   *
    * Examples:
    * > neurai-cli depinpoolpkey
    * > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinpoolpkey", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
@@ -934,20 +979,41 @@ var methods = {
   depinpoolpkey: "depinpoolpkey",
   /**
    * depinpoolstats request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinpoolstats: "depinpoolstats",
   /**
+   * depinpublishkemkey "address" ( fee_rate )
+   *
+   * Publish the DePIN reception key (ML-KEM-768) of a wallet address with a self-send: one input of
+   * plain XNA of the address, the rest back to it and the key in a data output (NKEM). Senders encrypt
+   * messages of the PQ mode to this key. Nothing is sent if the address already has a confirmed or a
+   * pending registration: an address has one key for life.
+   * The transaction also reveals the signing key of the address and links it publicly to DePIN.
+   *
+   * Arguments:
+   * 1. "address"    (string, required) A Legacy, strict PQ or strict ECDSA address of this wallet,
+   *                  with an unspent output of plain XNA that covers the fee
+   * 2. fee_rate     (numeric, optional) Fee rate in XNA/kB; the wallet estimate by default
+   *
+   * Result: the object of depinkeminfo, with "sent": true|false and, when sent, "txid" and "fee".
+   *
+   * Examples:
+   * > neurai-cli depinpublishkemkey "taddress"
+   * > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinpublishkemkey", "params": ["taddress"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+   */
+  depinpublishkemkey: "depinpublishkemkey",
+  /**
    * depinreceivemsg request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinreceivemsg: "depinreceivemsg",
   /**
    * depinreceiveseq request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinreceiveseq: "depinreceiveseq",
   /**
@@ -986,13 +1052,14 @@ var methods = {
   depinsendmsg: "depinsendmsg",
   /**
    * depinsignrpc method request
-   * Sign a complete protocol 6 request for the explicit remote destination. Returns request, preimage and request_hash.
+   * Sign a complete protocol 6 or 7 request for the explicit remote destination. Returns request, preimage and request_hash.
+   * A protocol 7 request may be signed by a strict PQ address; the caller seals it afterwards (doc/depin-pq-mode.md).
    */
   depinsignrpc: "depinsignrpc",
   /**
    * depinsubmitmsg request
-   * DePIN protocol 6. One JSON object; legacy signatures are rejected.
-   * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+   * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+   * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
    */
   depinsubmitmsg: "depinsubmitmsg",
   /** disconnectnode "[address]" [nodeid]
@@ -2786,7 +2853,8 @@ var methods = {
   getprivacypoolupdates: "getprivacypoolupdates",
   /** getpubkey "address"
   
-  Returns the public key for a Legacy, AuthScript v1 or strict ECDSA address that has revealed it by spending (requires pubkeyindex to be enabled).
+  Returns the public key for a Legacy, AuthScript v1, strict PQ or strict ECDSA address that has revealed it by spending (requires pubkeyindex to be enabled),
+  and the DePIN reception keys (NKEM registrations) of the address.
   
   Arguments:
   1. "address"      (string, required) The Neurai address
@@ -2797,7 +2865,17 @@ var methods = {
     "pubkey": "hex",              (string) The public key in hex format
     "revealed": true|false,         (boolean) Whether the public key has been revealed
     "height": n,                    (numeric) Block height where it was revealed
-    "txid": "hash"                (string) Transaction ID where it was revealed
+    "txid": "hash",               (string) Transaction ID where it was revealed
+    "kem_keys": [                   (array) Registered reception keys, at most one per suite
+      {
+        "suite": "ML-KEM-768",     (string) The KEM suite
+        "pubkey": "hex",           (string) The encapsulation key
+        "key_id": "hex",           (string) SHA256 of the key, in the byte order of the hash
+        "height": n,                 (numeric) Height of the registration
+        "blockhash": "hash",       (string) Block of the registration
+        "txid": "hash"             (string) Registration transaction
+      }
+    ]
   }
   
   Examples:
@@ -5692,6 +5770,8 @@ var methods = {
 
 // depin.ts
 var DEPIN_RPC_PROTOCOL = 6;
+var DEPIN_RPC_PROTOCOL_PQ = 7;
+var DEPIN_RPC_PROTOCOLS = Object.freeze([DEPIN_RPC_PROTOCOL, DEPIN_RPC_PROTOCOL_PQ]);
 var DEPIN_REMOTE_METHODS = Object.freeze([
   "depingetmsginfo",
   "depinpoolstats",
@@ -5702,59 +5782,99 @@ var DEPIN_REMOTE_METHODS = Object.freeze([
   "depinlistsections",
   "depinclearmsg",
   "depinsubmitmsg",
-  "depingetancestorrecipients"
+  "depingetancestorrecipients",
+  "depingetkemkeys"
+  // protocol 7 only: the registered ML-KEM-768 keys of up to 50 addresses
 ]);
 function isDepinRemoteMethod(method) {
   return DEPIN_REMOTE_METHODS.includes(method);
 }
+function protocolOf(value) {
+  for (const protocol of DEPIN_RPC_PROTOCOLS) {
+    if (value === protocol) return protocol;
+    if (value?.isLosslessNumber === true && value.value === String(protocol) && typeof value.toString === "function" && value.toString() === String(protocol))
+      return protocol;
+  }
+  return null;
+}
 function getDepinRequest(params) {
   const request = Array.isArray(params) && params.length === 1 ? params[0] : params && typeof params === "object" && Object.keys(params).length === 1 ? params.request : null;
-  const protocol = request?.protocol;
-  if (!request || typeof request !== "object" || Array.isArray(request) || !(protocol === 6 || protocol?.isLosslessNumber === true && protocol.value === "6" && typeof protocol.toString === "function" && protocol.toString() === "6")) {
-    throw Object.assign(new Error("DePIN protocol 6 requires one request object"), {
+  if (!request || typeof request !== "object" || Array.isArray(request) || protocolOf(request.protocol) === null) {
+    throw Object.assign(new Error("DePIN protocol 6 or 7 requires one request object"), {
       code: -8,
-      data: { depin_error: "unsupported_protocol", expected_protocol: 6 }
+      data: { depin_error: "unsupported_protocol", expected_protocol: DEPIN_RPC_PROTOCOL, accepted_protocols: [...DEPIN_RPC_PROTOCOLS] }
     });
   }
   return request;
+}
+function isDepinSealedRequest(request) {
+  return !!request && typeof request === "object" && protocolOf(request.protocol) === 7 && "sealed" in request;
+}
+function targetKeys(request) {
+  if (protocolOf(request.protocol) === DEPIN_RPC_PROTOCOL) return ["network", "pool_pubkey", "pool_root", "instance_id"];
+  if (isDepinSealedRequest(request)) return ["network", "pool_address", "instance_id", "transport_key_id"];
+  return ["network", "pool_address", "pool_root", "instance_id"];
+}
+function identityOf(reply) {
+  if (typeof reply?.network !== "string" || typeof reply.pool_root !== "string" || typeof reply.instance_id !== "string") return null;
+  const common = { network: reply.network, pool_root: reply.pool_root, instance_id: reply.instance_id };
+  if (reply.protocol === DEPIN_RPC_PROTOCOL && typeof reply.pool_pubkey === "string")
+    return { protocol: DEPIN_RPC_PROTOCOL, ...common, pool_pubkey: reply.pool_pubkey };
+  if (reply.protocol === DEPIN_RPC_PROTOCOL_PQ && typeof reply.pool_address === "string" && typeof reply.transport_key_id === "string")
+    return { protocol: DEPIN_RPC_PROTOCOL_PQ, ...common, pool_address: reply.pool_address, transport_key_id: reply.transport_key_id };
+  return null;
 }
 function createDepinNodeRouter(healthyNodes, randomId) {
   const identities = /* @__PURE__ */ new WeakMap();
   const pending = /* @__PURE__ */ new WeakMap();
   const discoveredAt = /* @__PURE__ */ new WeakMap();
+  const describe = (node, protocol) => node.rpc("depingetmsginfo", [{ protocol, request_id: randomId(), timestamp_ms: Date.now() }]);
   async function discover(node) {
     let promise = pending.get(node);
     if (!promise && Date.now() - (discoveredAt.get(node) ?? 0) < 1e3) return;
     if (!promise) {
       discoveredAt.set(node, Date.now());
       promise = (async () => {
-        const reply = await node.rpc("depingetmsginfo", [{ protocol: 6, request_id: randomId(), timestamp_ms: Date.now() }]);
-        if (reply?.protocol !== 6 || typeof reply.network !== "string" || typeof reply.pool_pubkey !== "string" || typeof reply.pool_root !== "string" || typeof reply.instance_id !== "string")
-          throw new Error("Node has no RPC 6 pool identity");
-        identities.set(node, reply);
+        let reply;
+        try {
+          reply = await describe(node, DEPIN_RPC_PROTOCOL);
+        } catch (e) {
+          const data = e?.error?.data ?? e?.data;
+          if (data?.depin_error !== "unsupported_protocol" || data?.expected_protocol !== DEPIN_RPC_PROTOCOL_PQ) throw e;
+          reply = await describe(node, DEPIN_RPC_PROTOCOL_PQ);
+        }
+        const identity = identityOf(reply);
+        if (!identity) throw new Error("Node has no RPC 6 or RPC 7 pool identity");
+        identities.set(node, identity);
       })().finally(() => pending.delete(node));
       pending.set(node, promise);
     }
     await promise;
   }
+  const discoverAll = (nodes) => Promise.all(nodes.map((node) => discover(node).catch(() => identities.delete(node))));
   return async function route(method, params) {
     const request = getDepinRequest(params);
+    const protocol = protocolOf(request.protocol);
     const nodes = healthyNodes();
     if (!nodes.length) throw new Error("No healthy RPC node");
-    if (method === "depingetmsginfo") return nodes[0];
-    const target = request;
+    if (method === "depingetmsginfo") {
+      const serving = () => nodes.find((node) => identities.get(node)?.protocol === protocol);
+      if (!serving()) await discoverAll(nodes);
+      return serving() ?? nodes[0];
+    }
+    const keys = targetKeys(request);
     const matches = (node) => {
       const identity = identities.get(node);
-      return identity && ["network", "pool_pubkey", "pool_root", "instance_id"].every((key) => identity[key] === target[key]);
+      return !!identity && identity.protocol === protocol && keys.every((key) => identity[key] === request[key]);
     };
     let found = nodes.find(matches);
     if (found) return found;
-    await Promise.all(nodes.map((node) => discover(node).catch(() => identities.delete(node))));
+    await discoverAll(nodes);
     found = nodes.find(matches);
     if (!found)
       throw Object.assign(new Error("DePIN service_mismatch: target pool or instance is unavailable; refresh bootstrap"), {
         code: -32600,
-        data: { depin_error: "service_mismatch", expected_protocol: 6 }
+        data: { depin_error: "service_mismatch", expected_protocol: protocol }
       });
     return found;
   };
@@ -5915,6 +6035,8 @@ async function postData(url = "", data = {}, username, password) {
 export {
   DEPIN_REMOTE_METHODS,
   DEPIN_RPC_PROTOCOL,
+  DEPIN_RPC_PROTOCOLS,
+  DEPIN_RPC_PROTOCOL_PQ,
   MAINNET_GENESIS_HASH,
   TESTNET_GENESIS_HASH,
   assertNoDuplicateJsonKeys,
@@ -5923,6 +6045,7 @@ export {
   getDepinRequest,
   getRPC,
   isDepinRemoteMethod,
+  isDepinSealedRequest,
   methods,
   parseRpcJson,
   rpcNumber,

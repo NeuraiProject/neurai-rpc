@@ -28,13 +28,16 @@ depinchallenge: string;
 depinclearmsg: string;
 depindecrypt: string;
 depingetancestorrecipients: string;
+depingetkemkeys: string;
 depingetmsg: string;
 depingetmsginfo: string;
+depinkeminfo: string;
 depinlistsections: string;
 depinmcpstatus: string;
 depinopenmsg: string;
 depinpoolpkey: string;
 depinpoolstats: string;
+depinpublishkemkey: string;
 depinreceivemsg: string;
 depinreceiveseq: string;
 depinsendmsg: string;
@@ -1132,15 +1135,15 @@ decodesilentpaymentcode:'decodesilentpaymentcode',
 
 /**
  * depinchallenge request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinchallenge:'depinchallenge',
 
 /**
  * depinclearmsg request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinclearmsg:'depinclearmsg',
 
@@ -1168,10 +1171,17 @@ depindecrypt:'depindecrypt',
 
 /**
  * depingetancestorrecipients request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depingetancestorrecipients:'depingetancestorrecipients',
+
+/**
+ * depingetkemkeys request
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+ */
+depingetkemkeys:'depingetkemkeys',
 
 /**
  * depingetmsg "token" ( "fromaddress" )
@@ -1212,22 +1222,50 @@ depingetmsg:'depingetmsg',
 
 /**
  * depingetmsginfo request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depingetmsginfo:'depingetmsginfo',
 
 /**
+ * depinkeminfo "address"
+ *
+ * The DePIN reception key (ML-KEM-768) of a wallet address and the state of its registration.
+ * The key is derived from the wallet seed, the network and the address (doc/depin-pq-mode.md).
+ *
+ * Arguments:
+ * 1. "address"   (string, required) A Legacy, strict PQ or strict ECDSA address of this wallet
+ *
+ * Result:
+ * {
+ *   "address": "...",
+ *   "suite": "ML-KEM-768",
+ *   "key_id": "hex",          (string) SHA256 of the key this wallet derives
+ *   "pubkey": "hex",          (string) The key this wallet derives
+ *   "registration": {...},    (object, if any) The registration in the active chain
+ *   "pending_txid": "hex",    (string, if any) An unconfirmed registration sent by this wallet
+ *   "state": "none|pending|confirmed|mismatch",
+ *   "mnemonic_words": n,
+ *   "warning": "..."          (string, if any)
+ * }
+ *
+ * Examples:
+ * > neurai-cli depinkeminfo "taddress"
+ * > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinkeminfo", "params": ["taddress"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+ */
+depinkeminfo:'depinkeminfo',
+
+/**
  * depinlistsections request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinlistsections:'depinlistsections',
 
 /**
  * depinmcpstatus request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinmcpstatus:'depinmcpstatus',
 
@@ -1281,6 +1319,18 @@ depinopenmsg:'depinopenmsg',
  *   "path": "derivation_path"  (string) BIP44 derivation path used
  * }
  *
+ * With -depinmode=pq the pool is the strict PQ address of m_pq/100'/C'/200'/0'/slot'
+ * (C = 1900 on mainnet, 1 elsewhere; slot from -depinidentityslot), see doc/depin-pq-mode.md:
+ * {
+ *   "mode": "pq",
+ *   "address": "address",      (string) Strict PQ address of the pool
+ *   "pubkey": "hex",           (string) Its ML-DSA-44 public key
+ *   "slot": n,                 (numeric) Identity slot
+ *   "path": "derivation_path", (string) Derivation path used
+ *   "transport_kem_suite": "ML-KEM-768",
+ *   "transport_key_id": "hex"  (string) SHA256 of the transport key the descriptor announces
+ * }
+ *
  * Examples:
  * > neurai-cli depinpoolpkey
  * > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinpoolpkey", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
@@ -1289,22 +1339,44 @@ depinpoolpkey:'depinpoolpkey',
 
 /**
  * depinpoolstats request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinpoolstats:'depinpoolstats',
 
 /**
+ * depinpublishkemkey "address" ( fee_rate )
+ *
+ * Publish the DePIN reception key (ML-KEM-768) of a wallet address with a self-send: one input of
+ * plain XNA of the address, the rest back to it and the key in a data output (NKEM). Senders encrypt
+ * messages of the PQ mode to this key. Nothing is sent if the address already has a confirmed or a
+ * pending registration: an address has one key for life.
+ * The transaction also reveals the signing key of the address and links it publicly to DePIN.
+ *
+ * Arguments:
+ * 1. "address"    (string, required) A Legacy, strict PQ or strict ECDSA address of this wallet,
+ *                  with an unspent output of plain XNA that covers the fee
+ * 2. fee_rate     (numeric, optional) Fee rate in XNA/kB; the wallet estimate by default
+ *
+ * Result: the object of depinkeminfo, with "sent": true|false and, when sent, "txid" and "fee".
+ *
+ * Examples:
+ * > neurai-cli depinpublishkemkey "taddress"
+ * > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinpublishkemkey", "params": ["taddress"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+ */
+depinpublishkemkey:'depinpublishkemkey',
+
+/**
  * depinreceivemsg request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinreceivemsg:'depinreceivemsg',
 
 /**
  * depinreceiveseq request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinreceiveseq:'depinreceiveseq',
 
@@ -1345,14 +1417,15 @@ depinsendmsg:'depinsendmsg',
 
 /**
  * depinsignrpc method request
- * Sign a complete protocol 6 request for the explicit remote destination. Returns request, preimage and request_hash.
+ * Sign a complete protocol 6 or 7 request for the explicit remote destination. Returns request, preimage and request_hash.
+ * A protocol 7 request may be signed by a strict PQ address; the caller seals it afterwards (doc/depin-pq-mode.md).
  */
 depinsignrpc:'depinsignrpc',
 
 /**
  * depinsubmitmsg request
- * DePIN protocol 6. One JSON object; legacy signatures are rejected.
- * See doc/depin-request-signatures.md. Use depinsignrpc method request on the signing wallet.
+ * DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
+ * See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
  */
 depinsubmitmsg:'depinsubmitmsg',
 
@@ -3471,7 +3544,8 @@ getprivacypoolupdates:'getprivacypoolupdates',
 
 /** getpubkey "address"
 
-Returns the public key for a Legacy, AuthScript v1 or strict ECDSA address that has revealed it by spending (requires pubkeyindex to be enabled).
+Returns the public key for a Legacy, AuthScript v1, strict PQ or strict ECDSA address that has revealed it by spending (requires pubkeyindex to be enabled),
+and the DePIN reception keys (NKEM registrations) of the address.
 
 Arguments:
 1. "address"      (string, required) The Neurai address
@@ -3482,7 +3556,17 @@ Result:
   "pubkey": "hex",              (string) The public key in hex format
   "revealed": true|false,         (boolean) Whether the public key has been revealed
   "height": n,                    (numeric) Block height where it was revealed
-  "txid": "hash"                (string) Transaction ID where it was revealed
+  "txid": "hash",               (string) Transaction ID where it was revealed
+  "kem_keys": [                   (array) Registered reception keys, at most one per suite
+    {
+      "suite": "ML-KEM-768",     (string) The KEM suite
+      "pubkey": "hex",           (string) The encapsulation key
+      "key_id": "hex",           (string) SHA256 of the key, in the byte order of the hash
+      "height": n,                 (numeric) Height of the registration
+      "blockhash": "hash",       (string) Block of the registration
+      "txid": "hash"             (string) Registration transaction
+    }
+  ]
 }
 
 Examples:

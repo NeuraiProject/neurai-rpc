@@ -29,13 +29,16 @@ interface IMethods {
     depinclearmsg: string;
     depindecrypt: string;
     depingetancestorrecipients: string;
+    depingetkemkeys: string;
     depingetmsg: string;
     depingetmsginfo: string;
+    depinkeminfo: string;
     depinlistsections: string;
     depinmcpstatus: string;
     depinopenmsg: string;
     depinpoolpkey: string;
     depinpoolstats: string;
+    depinpublishkemkey: string;
     depinreceivemsg: string;
     depinreceiveseq: string;
     depinsendmsg: string;
@@ -227,12 +230,22 @@ interface IMethods {
 }
 declare const methods: IMethods;
 
-/** Transport types only. Build and verify signatures with neurai-depin-msg. */
+/** Transport types only. Build and verify signatures with neurai-depin-msg.
+ *
+ * A pool serves one of two protocols: 6 (classic mode, secp256k1 envelopes) or
+ * 7 (PQ mode, ML-KEM-768; Neurai doc/depin-pq-mode.md). In protocol 7, public
+ * requests travel in clear and authenticated ones travel sealed to the pool
+ * transport key: the outer object shows only the pool, its instance and its key.
+ */
 declare const DEPIN_RPC_PROTOCOL: 6;
-declare const DEPIN_REMOTE_METHODS: readonly ["depingetmsginfo", "depinpoolstats", "depinmcpstatus", "depinchallenge", "depinreceivemsg", "depinreceiveseq", "depinlistsections", "depinclearmsg", "depinsubmitmsg", "depingetancestorrecipients"];
+declare const DEPIN_RPC_PROTOCOL_PQ: 7;
+declare const DEPIN_RPC_PROTOCOLS: readonly [6, 7];
+type DepinRpcProtocol = (typeof DEPIN_RPC_PROTOCOLS)[number];
+type DepinMode = 'classic' | 'pq';
+declare const DEPIN_REMOTE_METHODS: readonly ["depingetmsginfo", "depinpoolstats", "depinmcpstatus", "depinchallenge", "depinreceivemsg", "depinreceiveseq", "depinlistsections", "depinclearmsg", "depinsubmitmsg", "depingetancestorrecipients", "depingetkemkeys"];
 type DepinRemoteMethod = (typeof DEPIN_REMOTE_METHODS)[number];
 interface DepinBootstrapRequest {
-    protocol: 6;
+    protocol: DepinRpcProtocol;
     request_id: string;
     timestamp_ms: number | bigint;
 }
@@ -244,9 +257,10 @@ interface DepinSequenceCursor {
     address: string;
     from_timestamp: number | bigint;
 }
-interface DepinRpcRequest extends DepinBootstrapRequest {
+interface DepinRequestCommon {
+    request_id: string;
+    timestamp_ms: number | bigint;
     network: string;
-    pool_pubkey: string;
     pool_root: string;
     instance_id: string;
     membership_revision: string;
@@ -256,13 +270,33 @@ interface DepinRpcRequest extends DepinBootstrapRequest {
     args: Record<string, unknown>;
     signature: string;
 }
-type DepinRpcParams = [DepinBootstrapRequest | DepinRpcRequest] | {
-    request: DepinBootstrapRequest | DepinRpcRequest;
-};
-interface DepinRpcResponse {
+/** Protocol 6 (classic mode). */
+interface DepinRpcRequest extends DepinRequestCommon {
     protocol: 6;
-    network: string;
     pool_pubkey: string;
+}
+/** Protocol 7: a public request in clear, or the inner object of a sealed one. */
+interface DepinRpcRequestPQ extends DepinRequestCommon {
+    protocol: 7;
+    pool_address: string;
+    outer_hash: string;
+}
+/** Protocol 7 authenticated request, sealed to the pool transport key. */
+interface DepinSealedRequest {
+    protocol: 7;
+    network: string;
+    pool_address: string;
+    instance_id: string;
+    transport_key_id: string;
+    kem_ct: string;
+    sealed: string;
+}
+type DepinAnyRequest = DepinBootstrapRequest | DepinRpcRequest | DepinRpcRequestPQ | DepinSealedRequest;
+type DepinRpcParams = [DepinAnyRequest] | {
+    request: DepinAnyRequest;
+};
+interface DepinResponseCommon {
+    network: string;
     pool_root: string;
     instance_id: string;
     membership_revision: string;
@@ -274,14 +308,38 @@ interface DepinRpcResponse {
     encrypted?: string;
     poolsig: string;
 }
+interface DepinRpcResponse extends DepinResponseCommon {
+    protocol: 6;
+    pool_pubkey: string;
+}
+interface DepinRpcResponsePQ extends DepinResponseCommon {
+    protocol: 7;
+    pool_address: string;
+    transport_key_id: string;
+    outer_hash: string;
+}
 declare function isDepinRemoteMethod(method: string): method is DepinRemoteMethod;
 /** Keep every signed byte intact. The node performs canonical validation. */
-declare function getDepinRequest(params: unknown): DepinBootstrapRequest | DepinRpcRequest;
+declare function getDepinRequest(params: unknown): DepinAnyRequest;
+/** Whether a request is the outer object of a sealed protocol 7 request. */
+declare function isDepinSealedRequest(request: unknown): request is DepinSealedRequest;
+/** Pool identity of a discovered node, as its descriptor gives it. */
+interface DepinPoolIdentity {
+    protocol: DepinRpcProtocol;
+    network: string;
+    pool_root: string;
+    instance_id: string;
+    pool_pubkey?: string;
+    pool_address?: string;
+    transport_key_id?: string;
+}
 type RpcNode = {
     rpc: (method: string, params: any) => Promise<any>;
 };
 /** Route signed requests to their exact pool/instance, with no request rewriting.
  * Discovery is advisory routing metadata; the client verifies the final reply.
+ * A node is discovered with protocol 6 and, if it answers that it serves 7,
+ * with protocol 7, so classic and PQ pools can sit behind the same proxy.
  * No private request is broadcast and no write is retried by this router.
  */
 declare function createDepinNodeRouter<T extends RpcNode>(healthyNodes: () => T[], randomId: () => string): (method: string, params: unknown) => Promise<T>;
@@ -302,4 +360,4 @@ declare function parseRpcJson(text: string): any;
 declare function stringifyRpcJson(value: unknown): string;
 declare function getRPC(username: string, password: string, URL: string): (method: string, params: any[] | Record<string, unknown>) => Promise<unknown>;
 
-export { DEPIN_REMOTE_METHODS, DEPIN_RPC_PROTOCOL, type DepinBootstrapRequest, type DepinRemoteMethod, type DepinRpcParams, type DepinRpcRequest, type DepinRpcResponse, type DepinSequenceCursor, MAINNET_GENESIS_HASH, TESTNET_GENESIS_HASH, assertNoDuplicateJsonKeys, assertRpcGenesis, createDepinNodeRouter, getDepinRequest, getRPC, isDepinRemoteMethod, methods, parseRpcJson, rpcNumber, stringifyRpcJson };
+export { DEPIN_REMOTE_METHODS, DEPIN_RPC_PROTOCOL, DEPIN_RPC_PROTOCOLS, DEPIN_RPC_PROTOCOL_PQ, type DepinAnyRequest, type DepinBootstrapRequest, type DepinMode, type DepinPoolIdentity, type DepinRemoteMethod, type DepinRpcParams, type DepinRpcProtocol, type DepinRpcRequest, type DepinRpcRequestPQ, type DepinRpcResponse, type DepinRpcResponsePQ, type DepinSealedRequest, type DepinSequenceCursor, MAINNET_GENESIS_HASH, TESTNET_GENESIS_HASH, assertNoDuplicateJsonKeys, assertRpcGenesis, createDepinNodeRouter, getDepinRequest, getRPC, isDepinRemoteMethod, isDepinSealedRequest, methods, parseRpcJson, rpcNumber, stringifyRpcJson };
