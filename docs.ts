@@ -51,8 +51,12 @@ dumpwallet: string;
 encryptwallet: string;
 estimatefee: string;
 estimatesmartfee: string;
+exportprivateauditkey: string;
+exportprivateauditreport: string;
+exportprivateviewkey: string;
 exportsilentpaymentviewkey: string;
 exportxpqpub: string;
+forgetprivateviewkey: string;
 freezeaddress: string;
 freezedepin: string;
 freezerestrictedasset: string;
@@ -109,6 +113,7 @@ getnewprivateaddress: string;
 getpeerinfo: string;
 getprivatebalance: string;
 getprivatepayment: string;
+getprivatepaymentproof: string;
 getpubkey: string;
 getrawchangeaddress: string;
 getrawmempool: string;
@@ -137,6 +142,7 @@ getwalletinfo: string;
 help: string;
 importaddress: string;
 importmulti: string;
+importprivateviewkey: string;
 importprivkey: string;
 importprunedfunds: string;
 importpubkey: string;
@@ -178,6 +184,7 @@ opendepin: string;
 ping: string;
 pprpcsb: string;
 preciousblock: string;
+prepareprivatedeposit: string;
 prioritisetransaction: string;
 privatedeposit: string;
 privatesend: string;
@@ -197,6 +204,7 @@ rescansilentpayments: string;
 restoreprivateaccounts: string;
 retryprivatepayment: string;
 savemempool: string;
+scanprivateaudit: string;
 sealdepin: string;
 selfrevokedepin: string;
 sendfrom: string;
@@ -231,6 +239,7 @@ validateaddress: string;
 verifychain: string;
 verifydistribution: string;
 verifymessage: string;
+verifyprivatepaymentproof: string;
 verifytxoutproof: string;
 viewallmessagechannels: string;
 viewallmessages: string;
@@ -1664,6 +1673,38 @@ estimatesmartfee:'estimatesmartfee',
 
 
 
+/** exportprivateauditkey ( account )
+Export a sensitive, long-lived Seldon test account read key. Requires an unlocked wallet.
+View keys disclose incoming notes including change. Audit keys also reveal spends and sender copies.
+The key covers past and future activity and cannot be revoked. Keep it out of logs and shell history.
+Returns an encoded key for importprivateviewkey. Account defaults to 0.**/
+exportprivateauditkey:'exportprivateauditkey',
+
+
+
+
+
+/** exportprivateauditreport handle ( startheight endheight )
+Scan confirmed test-chain activity for one imported session. Heights are inclusive.
+Incoming keys show receipts including change. Audit keys additionally match spent notes.
+Returns JSON in integer base units, up to 1000 events. No files are written.**/
+exportprivateauditreport:'exportprivateauditreport',
+
+
+
+
+
+/** exportprivateviewkey ( account )
+Export a sensitive, long-lived Seldon test account read key. Requires an unlocked wallet.
+View keys disclose incoming notes including change. Audit keys also reveal spends and sender copies.
+The key covers past and future activity and cannot be revoked. Keep it out of logs and shell history.
+Returns an encoded key for importprivateviewkey. Account defaults to 0.**/
+exportprivateviewkey:'exportprivateviewkey',
+
+
+
+
+
 /** exportsilentpaymentviewkey "acknowledge"
 
 Returns the view key (b_scan and B_spend) of this wallet's silent payment code.
@@ -1706,6 +1747,14 @@ Examples:
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "exportxpqpub", "params": [20, 0, 0] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 **/
 exportxpqpub:'exportxpqpub',
+
+
+
+
+
+/** forgetprivateviewkey handle
+Remove a read session. Copies of the exported key remain usable.**/
+forgetprivateviewkey:'forgetprivateviewkey',
 
 
 
@@ -2356,13 +2405,14 @@ Result:
   "difficulty": xxxxxx,     (numeric) the current difficulty
   "difficulty_algorithm": "xxx", (string) BTC or DGW-180
   "DGW_activation_height": n,    (number) included before DGW activation
+  "seldon": {...},               (object) independent activation_height, active_at_tip and active_for_next_block when compiled in
   "zk_portable_tree": {...},     (object) activation_height, active_at_tip and active_for_next_block
   "mediantime": xxxxxx,     (numeric) median time for the current best block
   "verificationprogress": xxxx, (numeric) estimate of verification progress [0..1]
   "chainwork": "xxxx"     (string) total amount of work in active chain, in hexadecimal
   "size_on_disk": xxxxxx,   (numeric) the estimated size of the block and undo files on disk
   "pruned": xx,             (boolean) if the blocks are subject to pruning
-  "positronic": {           (object) Positronic upgrade schedule
+  "positronic": {           (object) Positronic flags exclude the independent seldon_v1 height
     "unified": b,           (boolean) whether all rules share the same schedule
     "activation_height": n, (numeric or null) common height, null if split or unscheduled
     "active_at_tip": b,     (boolean) all rules apply to the current block
@@ -2426,8 +2476,7 @@ Result:
 
 Examples:
 > neurai-cli getblockchaininfo
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getblockchaininfo", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-**/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getblockchaininfo", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:28701/**/
 getblockchaininfo:'getblockchaininfo',
 
 
@@ -3528,10 +3577,9 @@ getnewaddress:'getnewaddress',
 
 /** getnewprivateaddress
 Derive a new experimental Seldon v1 network recipient from the unlocked BIP39 wallet.
-Returns a lowercase xsel address string for receiving private payments on the configured network.
+Returns a lowercase SLA1 address with the xsel prefix for private payments on the configured network.
 Issuing an address reserves one of 64 accounts in this scope. Back up the wallet after each issue.
-Use for testing only. Issuing an address does not transfer funds or recover previous accounts.
-**/
+Use for testing only. Issuing an address does not transfer funds or recover previous accounts.**/
 getnewprivateaddress:'getnewprivateaddress',
 
 
@@ -3598,8 +3646,7 @@ getpeerinfo:'getpeerinfo',
 /** getprivatebalance ( minconf account )
 Return Seldon v1 network balances as decimal base-unit strings. Defaults to one confirmation and all issued accounts.
 Issue or restore an address before scanning. The result contains height (number) and confirmed, immature,
-pending, reserved, spent and orphaned (separate amount strings). Only confirmed counts as available.
-**/
+pending, reserved, spent and orphaned (separate amount strings). Only confirmed counts as available.**/
 getprivatebalance:'getprivatebalance',
 
 
@@ -3611,9 +3658,18 @@ Inspect an outgoing Seldon v1 payment. Defaults to the last saved payment. Requi
 Returns the recipient, net amount and fee in base units, account, attempt count, state and review tip.
 The response object includes original, current, attempts, tip, status, destination, amount, fee, account and kind.
 It includes settled for a confirmed attempt or a warning for status spent.
-A spent result can mean a later attempt is missing from this backup. Verify settlement before paying again.
-**/
+A spent result can mean a later attempt is missing from this backup. Verify settlement before paying again.**/
 getprivatepayment:'getprivatepayment',
+
+
+
+
+
+/** getprivatepaymentproof txid height ( account )
+Disclose the first private output of one confirmed transfer, split or join sent by this account.
+Share the returned fields only with the intended verifier. Anyone with the proof can verify the payment.
+Use verifyprivatepaymentproof on an independent node. Does not identify the sender.**/
+getprivatepaymentproof:'getprivatepaymentproof',
 
 
 
@@ -3889,8 +3945,7 @@ Read the confirmed Seldon v1 network pool at the active tip.
 The optional profile must match the configured verification key fingerprint.
 Returns protocol, version, profile, height, blockhash, active and the counts leaves and spent.
 Balance fields balance, deposited and outflow are decimal strings in base units. Outflow includes payouts and pool-paid fees.
-Pending actions are excluded. Before activation the counters and amounts are zero.
-**/
+Pending actions are excluded. Before activation the counters and amounts are zero.**/
 getseldonstate:'getseldonstate',
 
 
@@ -4528,6 +4583,16 @@ Response is an array with the same size as the input that has the execution resu
   [{ "success": true } , { "success": false, "error": { "code": -1, "message": "Internal Server Error"} }, ... ]
 **/
 importmulti:'importmulti',
+
+
+
+
+
+/** importprivateviewkey key ( expectedaddress )
+Import an incoming or audit key into a temporary read-only session on a test network.
+Compare the returned account address independently or supply the expected address.
+Returns handle, address, access and lifetime in seconds. Use a confidential local RPC channel.**/
+importprivateviewkey:'importprivateviewkey',
 
 
 
@@ -5224,8 +5289,7 @@ listpqaddresses:'listpqaddresses',
 /** listprivatetransactions ( count skip )
 List Seldon v1 network receipts, including current status and any spending transaction.
 Issue or restore an address before scanning. Defaults to 10 receipts, maximum 100, skip 0.
-Returns an array with txid, account, amount (decimal base-unit string), status, confirmations and spent_by.
-**/
+Returns an array with txid, account, amount (decimal base-unit string), status, confirmations and spent_by.**/
 listprivatetransactions:'listprivatetransactions',
 
 
@@ -5733,6 +5797,18 @@ preciousblock:'preciousblock',
 
 
 
+/** prepareprivatedeposit txid vout amount fee ( account )
+Return unsigned Seldon v1 deposit transaction hex for an external signer. Does not reserve, sign or broadcast.
+The note credits this wallet's issued private account (default 0). Verify the intended wallet before signing.
+Use one confirmed P2SH or AuthScript v1/v2/v3 output worth amount plus fee in base units.
+Only complete the input script or witness, then submit with sendrawtransaction.
+> neurai-cli prepareprivatedeposit "<txid>" 0 100000000 10000000 0**/
+prepareprivatedeposit:'prepareprivatedeposit',
+
+
+
+
+
 /** prioritisetransaction "txid" dummy fee_delta
 Adjust the local fee used for block selection. Inclusion is not guaranteed.
 
@@ -5759,13 +5835,13 @@ prioritisetransaction:'prioritisetransaction',
 
 /** privatedeposit txid vout amount fee ( account )
 Submit a Seldon v1 payment. Amount and fee are positive integers in base units (100000000 per XNA).
-Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Only deposits need a confirmed P2PKH input worth amount plus fee.
+Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Deposits need one confirmed spendable input worth amount plus fee.
+Deposits and withdrawals support P2SH, AuthScript v1, PQ v2 and ECDSA v3. Legacy P2PKH is excluded in both directions.
 Recipients get the requested net amount. Use an issued account from 0 to 63 (default 0). Sends use an exact note, a split or a two-note join. Withdrawals need an exact note covering amount plus fee.
 Returns the transaction ID. Check getprivatepayment after an interrupted send or withdrawal.
 
 Example:
-> neurai-cli privatedeposit "<txid>" 0 100000000 10000000 0
-**/
+> neurai-cli privatedeposit "<txid>" 0 100000000 10000000 0**/
 privatedeposit:'privatedeposit',
 
 
@@ -5774,13 +5850,13 @@ privatedeposit:'privatedeposit',
 
 /** privatesend amount fee recipient ( account )
 Submit a Seldon v1 payment. Amount and fee are positive integers in base units (100000000 per XNA).
-Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Only deposits need a confirmed P2PKH input worth amount plus fee.
+Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Deposits need one confirmed spendable input worth amount plus fee.
+Deposits and withdrawals support P2SH, AuthScript v1, PQ v2 and ECDSA v3. Legacy P2PKH is excluded in both directions.
 Recipients get the requested net amount. Use an issued account from 0 to 63 (default 0). Sends use an exact note, a split or a two-note join. Withdrawals need an exact note covering amount plus fee.
 Returns the transaction ID. Check getprivatepayment after an interrupted send or withdrawal.
 
 Example:
-> neurai-cli privatesend 100000000 10000000 "<private_recipient>" 0
-**/
+> neurai-cli privatesend 100000000 10000000 "<private_recipient>" 0**/
 privatesend:'privatesend',
 
 
@@ -5789,13 +5865,13 @@ privatesend:'privatesend',
 
 /** privatewithdraw amount fee destination ( account )
 Submit a Seldon v1 payment. Amount and fee are positive integers in base units (100000000 per XNA).
-Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Only deposits need a confirmed P2PKH input worth amount plus fee.
+Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Deposits need one confirmed spendable input worth amount plus fee.
+Deposits and withdrawals support P2SH, AuthScript v1, PQ v2 and ECDSA v3. Legacy P2PKH is excluded in both directions.
 Recipients get the requested net amount. Use an issued account from 0 to 63 (default 0). Sends use an exact note, a split or a two-note join. Withdrawals need an exact note covering amount plus fee.
 Returns the transaction ID. Check getprivatepayment after an interrupted send or withdrawal.
 
 Example:
-> neurai-cli privatewithdraw 100000000 10000000 "<p2pkh_address>" 0
-**/
+> neurai-cli privatewithdraw 100000000 10000000 "<ecdsa_v3_address>" 0**/
 privatewithdraw:'privatewithdraw',
 
 
@@ -6056,8 +6132,7 @@ Seldon v1 network wallet scan. Use start (default) for a full scan, resume for t
 Use check to inspect the saved paged journal and witnesses, or repair to restore recoverable records and refresh parity.
 Issue or restore an address before scanning. Start reads the blocks. Retry a scan after a tip change.
 Start and resume return balances. Status and abort report progress. Check and repair return storage diagnostics.
-The payment queue is enabled. The status command reports queue_position for this wallet (1 is next, 0 is not waiting). Use abort to cancel a waiting payment.
-**/
+The payment queue is enabled. The status command reports queue_position for this wallet (1 is next, 0 is not waiting). Use abort to cancel a waiting payment.**/
 rescanprivatewallet:'rescanprivatewallet',
 
 
@@ -6092,8 +6167,7 @@ Restore a fresh private scope from this unlocked BIP39 wallet and active history
 With no backup count, scan and reserve all 64 addresses. This leaves no new addresses.
 Only supply an exact issued count from a trusted backup, including unused addresses.
 Returns the balance object with reserved_accounts, remaining_addresses and an optional warning.
-If interrupted, use rescanprivatewallet start to retry with the reserved accounts.
-**/
+If interrupted, use rescanprivatewallet start to retry with the reserved accounts.**/
 restoreprivateaccounts:'restoreprivateaccounts',
 
 
@@ -6103,8 +6177,7 @@ restoreprivateaccounts:'restoreprivateaccounts',
 /** retryprivatepayment original_txid current_txid tip action
 Approve one outgoing Seldon v1 payment after reviewing getprivatepayment. Use relay for an absent
 transaction or reprove for an expired anchor. The same notes, recipient, amount and fee are required.
-Pass original, current and tip from the same getprivatepayment response. Returns the submitted transaction ID.
-**/
+Pass original, current and tip from the same getprivatepayment response. Returns the submitted transaction ID.**/
 retryprivatepayment:'retryprivatepayment',
 
 
@@ -6120,6 +6193,16 @@ Examples:
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "savemempool", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 **/
 savemempool:'savemempool',
+
+
+
+
+
+/** scanprivateaudit handle ( startheight endheight )
+Scan confirmed test-chain activity for one imported session. Heights are inclusive.
+Incoming keys show receipts including change. Audit keys additionally match spent notes.
+Returns JSON in integer base units, up to 1000 events. No files are written.**/
+scanprivateaudit:'scanprivateaudit',
 
 
 
@@ -7115,6 +7198,15 @@ As json rpc
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "verifymessage", "params": ["<address1>", "signature", "my message"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 **/
 verifymessage:'verifymessage',
+
+
+
+
+
+/** verifyprivatepaymentproof txid height destination amount proof
+Verify a confirmed Seldon private output and its encrypted delivery on the active test chain.
+Amount is in integer base units. This does not identify a payer or prove the origin of funds.**/
+verifyprivatepaymentproof:'verifyprivatepaymentproof',
 
 
 

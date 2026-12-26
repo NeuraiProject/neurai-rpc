@@ -52,8 +52,12 @@ interface IMethods {
     encryptwallet: string;
     estimatefee: string;
     estimatesmartfee: string;
+    exportprivateauditkey: string;
+    exportprivateauditreport: string;
+    exportprivateviewkey: string;
     exportsilentpaymentviewkey: string;
     exportxpqpub: string;
+    forgetprivateviewkey: string;
     freezeaddress: string;
     freezedepin: string;
     freezerestrictedasset: string;
@@ -110,6 +114,7 @@ interface IMethods {
     getpeerinfo: string;
     getprivatebalance: string;
     getprivatepayment: string;
+    getprivatepaymentproof: string;
     getpubkey: string;
     getrawchangeaddress: string;
     getrawmempool: string;
@@ -138,6 +143,7 @@ interface IMethods {
     help: string;
     importaddress: string;
     importmulti: string;
+    importprivateviewkey: string;
     importprivkey: string;
     importprunedfunds: string;
     importpubkey: string;
@@ -179,6 +185,7 @@ interface IMethods {
     ping: string;
     pprpcsb: string;
     preciousblock: string;
+    prepareprivatedeposit: string;
     prioritisetransaction: string;
     privatedeposit: string;
     privatesend: string;
@@ -198,6 +205,7 @@ interface IMethods {
     restoreprivateaccounts: string;
     retryprivatepayment: string;
     savemempool: string;
+    scanprivateaudit: string;
     sealdepin: string;
     selfrevokedepin: string;
     sendfrom: string;
@@ -232,6 +240,7 @@ interface IMethods {
     verifychain: string;
     verifydistribution: string;
     verifymessage: string;
+    verifyprivatepaymentproof: string;
     verifytxoutproof: string;
     viewallmessagechannels: string;
     viewallmessages: string;

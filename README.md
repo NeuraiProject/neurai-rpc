@@ -62,3 +62,10 @@ npm test -- --runInBand
 ```
 
 Integration tests requiring a live node are separate from the offline suite. The method catalog is generated from `docs.json`; it includes both public and local wallet/admin methods, so it is not a proxy whitelist.
+
+### Seldon v1
+
+Version 0.12.1 includes external deposit preparation, both read-key exports,
+payment proofs and reader sessions. Use the private and audit methods with
+an authenticated local node. Long-lived read keys reveal account activity.
+See [the RPC catalogue](neurai_methods.md) for arguments and disclosure scope.
