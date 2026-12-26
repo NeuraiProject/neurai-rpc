@@ -101,6 +101,15 @@ describe('getRPC', () => {
     expect(methods.depinsignrequest).toBeUndefined();
     expect(methods.depinsignchallenge).toBeUndefined();
   });
+
+  test('methods catalog follows the Positronic node', () => {
+    for (const m of ['getseldonstate', 'getblockdeltas', 'getnewprivateaddress', 'privatedeposit', 'privatesend', 'privatewithdraw']) {
+      expect(methods[m]).toBe(m);
+    }
+    for (const m of ['getprivacypoolinfo', 'getprivacypoolupdates', 'getprivacypoolchunks', 'getprivacypoolchunk']) {
+      expect(methods[m]).toBeUndefined();
+    }
+  });
 });
 
 describe('assertRpcGenesis', () => {

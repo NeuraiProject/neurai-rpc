@@ -1,3 +1,15 @@
+## 0.12.0
+
+Method catalog synced with the `help` output of Neurai 0.9.0 Positronic (`d5dbe01`). The client, the DePIN transport and the genesis constants are unchanged.
+
+- Removed from `methods`: `getprivacypoolinfo` and `getprivacypoolupdates`. Positronic nodes no longer serve the C7 pool reads. Earlier nodes still do: call them by name, `rpc("getprivacypoolupdates", [...])`.
+- New public reads: `getseldonstate` (Seldon v1 pool) and `getblockdeltas`.
+- New wallet methods for Seldon v1 private payments: `getnewprivateaddress`, `getprivatebalance`, `getprivatepayment`, `listprivatetransactions`, `privatedeposit`, `privatesend`, `privatewithdraw`, `rescanprivatewallet`, `restoreprivateaccounts` and `retryprivatepayment`. They use the keys and the history of the node's own wallet, so they do not belong in a proxy whitelist.
+- 118 entries refreshed, the `depin*` ones included. Among them:
+  - `createrawtransaction`: tagging burns 0.2 XNA per address and untagging burns nothing. It said 0.1 for both.
+  - `checkaddresstag` tells whether an address qualifies for a tag, also through a sub-qualifier. `listtagsforaddress` and `listaddressesfortag` list direct assignments.
+  - `getblockchaininfo` reports the `positronic` schedule: whether each rule has a height, and whether it is active.
+
 ## 0.11.0
 
 DePIN PQ mode (Neurai `doc/depin-pq-mode.md`). The transport accepts RPC protocol 6 (classic mode) and 7 (PQ mode); a pool serves one of them.

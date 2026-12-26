@@ -59,10 +59,10 @@ Result:
 Examples:
 
 Add a multisig address from 2 addresses
-> neurai-cli addmultisigaddress 2 "[\"16sSauSf5pF2UkUwvKGq4qjNRzBZYqgEL5\",\"171sgjn4YtPu27adkKGrdDwzRTxnRkBfKV\"]"
+> neurai-cli addmultisigaddress 2 "[\"<address1>\",\"<address2>\"]"
 
 As json rpc call
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "addmultisigaddress", "params": [2, "[\"16sSauSf5pF2UkUwvKGq4qjNRzBZYqgEL5\",\"171sgjn4YtPu27adkKGrdDwzRTxnRkBfKV\"]"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "addmultisigaddress", "params": [2, ["<address1>", "<address2>"]] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## addnode
@@ -85,22 +85,22 @@ Examples:
 ## addtagtoaddress
 &nbsp;<br/>  addtagtoaddress tag_name to_address (change_address) (asset_data)
 
-Assign a tag to a address
+Assign a tag to an address
 
 Arguments:
-1. "tag_name"            (string, required) the name of the tag you are assigning to the address, if it doens't have '#' at the front it will be added
+1. "tag_name"            (string, required) the name of the tag you are assigning to the address, if it does not have '#' at the front it will be added
 2. "to_address"          (string, required) the address that will be assigned the tag
 3. "change_address"      (string, optional) The change address for the qualifier token to be sent to
 4. "asset_data"          (string, optional) The asset data (ipfs or a hash) to be applied to the transfer of the qualifier token
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli addtagtoaddress "#TAG" "to_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "addtagtoaddress", "params": ["#TAG" "to_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "addtagtoaddress", "params": ["#TAG", "to_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 > neurai-cli addtagtoaddress "#TAG" "to_address" "change_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "addtagtoaddress", "params": ["#TAG" "to_address" "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "addtagtoaddress", "params": ["#TAG", "to_address", "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## addwitnessaddress
@@ -146,7 +146,7 @@ Result:
 
 Examples:
 > neurai-cli cancelsnapshotrequest "TRONCO" 12345
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "cancelsnapshotrequest", "params": ["PHATSTACKS" 34987] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "cancelsnapshotrequest", "params": ["PHATSTACKS", 34987] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## checkaddressrestriction
@@ -156,31 +156,32 @@ Checks to see if an address has been frozen by the given restricted asset
 
 Arguments:
 1. "address"          (string, required) the XNA address to search
-1. "restricted_name"   (string, required) the restricted asset to search
+2. "restricted_name"   (string, required) the restricted asset to search
 
 Result:
 "true/false", (boolean) If the address is frozen
 
 Examples:
 > neurai-cli checkaddressrestriction "address" "restricted_name"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "checkaddressrestriction", "params": ["address" "restricted_name"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "checkaddressrestriction", "params": ["address", "restricted_name"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## checkaddresstag
 &nbsp;<br/>  checkaddresstag address tag_name
 
-Checks to see if an address has the given tag
+Check effective eligibility at the active tip. A qualifying child also grants its root.
+After activation, children issued before the cutoff grant no permissions. The listing RPCs show stored assignments.
 
 Arguments:
 1. "address"          (string, required) the XNA address to search
-1. "tag_name"         (string, required) the tag to search
+2. "tag_name"         (string, required) the tag to search
 
 Result:
 "true/false", (boolean) If the address has the tag
 
 Examples:
 > neurai-cli checkaddresstag "address" "tag_name"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "checkaddresstag", "params": ["address" "tag_name"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "checkaddresstag", "params": ["address", "tag_name"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## checkdepinvalidity
@@ -202,7 +203,7 @@ Result:
 
 Examples:
 > neurai-cli checkdepinvalidity "&FRANCE" "address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "checkdepinvalidity", "params": ["&FRANCE" "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "checkdepinvalidity", "params": ["&FRANCE", "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## checkglobalrestriction
@@ -234,7 +235,7 @@ Examples:
 ## clearmempool
 &nbsp;<br/>  clearmempool
 
-Removes all transaction from the mempool
+Remove all transactions from the local mempool.
 
 Examples:
 > neurai-cli clearmempool
@@ -246,9 +247,8 @@ Examples:
 
 Delete current database of messages
 
-Result:[
-
-]
+Result:
+(string) Confirmation with the number of erased messages.
 
 Examples:
 > neurai-cli clearmessages
@@ -268,7 +268,7 @@ Arguments:
 2. "change_address"   (string, optional) The change address for the owner token
 
 Result:
-"txid"                (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli closedepin "&FRANCE"
@@ -292,7 +292,7 @@ Result:
 "hex"            (string) The hex-encoded raw transaction with signature(s)
 
 Examples:
-> neurai-cli combinerawtransaction ["myhex1", "myhex2", "myhex3"]
+> neurai-cli combinerawtransaction '["myhex1", "myhex2", "myhex3"]'
 
 &nbsp;<br> &nbsp;<br/>
 ## createdistributionbatch
@@ -370,10 +370,10 @@ Result:
 Examples:
 
 Create a multisig address from 2 addresses
-> neurai-cli createmultisig 2 "[\"16sSauSf5pF2UkUwvKGq4qjNRzBZYqgEL5\",\"171sgjn4YtPu27adkKGrdDwzRTxnRkBfKV\"]"
+> neurai-cli createmultisig 2 "[\"<address1>\",\"<address2>\"]"
 
 As a json rpc call
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "createmultisig", "params": [2, "[\"16sSauSf5pF2UkUwvKGq4qjNRzBZYqgEL5\",\"171sgjn4YtPu27adkKGrdDwzRTxnRkBfKV\"]"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "createmultisig", "params": [2, ["<address1>", "<address2>"]] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## createrawtransaction
@@ -395,14 +395,14 @@ Paying for Asset Operations:
     transferwithmessage      0
     issue                  1000 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
     issue (subasset)       200 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
-    issue_unique             10 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
+    issue_unique             10 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy (per asset)
     reissue                200 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
     issue_restricted      3000 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
     reissue_restricted     200 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
     issue_qualifier       2000 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
     issue_qualifier (sub)  200 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy
-    tag_addresses          0.1 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy (per address)
-    untag_addresses        0.1 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy (per address)
+    tag_addresses          0.20000000 to tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy (per address)
+    untag_addresses          0
     freeze_addresses         0
     unfreeze_addresses       0
     freeze_asset             0
@@ -551,10 +551,10 @@ Arguments:
              {
                "asset_name":"asset_name", (string, required) a qualifier name (starts with '#')
                "asset_quantity":n,          (number or string, optional, default=1) the number of units to be issued (1 to 10)
-               "has_ipfs":[0-1],            (boolean, optional, default=false), whether ifps hash is going
+               "has_ipfs":[0-1],            (boolean, optional, default=false), whether an IPFS hash is going
                                                 to be added to the asset
                "ipfs_hash":"hash",        (string, optional but required if has_ipfs = 1), an ipfs hash or a
-                                                txid hash once RIP5 is activated
+                                                transaction ID when messaging is active
                "root_change_address"        (string, optional) Only applies when issuing subqualifiers.
                                                 The address where the root qualifier will be sent.
                                                 If not specified, it will be sent to the output address.
@@ -649,16 +649,16 @@ Result:
 "transaction"              (string) hex string of the transaction
 
 Examples:
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0}]" "{\"address\":0.01}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0}]" "{\"data\":\"00010203\"}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0}]" "{\"RXissueAssetXXXXXXXXXXXXXXXXXhhZGt\":500,\"change_address\":change_amount,\"issuer_address\":{\"issue\":{\"asset_name\":\"MYASSET\",\"asset_quantity\":1000000,\"units\":1,\"reissuable\":0,\"has_ipfs\":1,\"ipfs_hash\":\"43f81c6f2c0593bde5a85e09ae662816eca80797\"}}}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0}]" "{\"RXissueRestrictedXXXXXXXXXXXXzJZ1q\":1500,\"change_address\":change_amount,\"issuer_address\":{\"issue_restricted\":{\"asset_name\":\"$MYASSET\",\"asset_quantity\":1000000,\"verifier_string\":\"#TAG & !KYC\",\"units\":1,\"reissuable\":0,\"has_ipfs\":1,\"ipfs_hash\":\"43f81c6f2c0593bde5a85e09ae662816eca80797\"}}}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0}]" "{\"RXissueUniqueAssetXXXXXXXXXXWEAe58\":20,\"change_address\":change_amount,\"issuer_address\":{\"issue_unique\":{\"root_name\":\"MYASSET\",\"asset_tags\":[\"ALPHA\",\"BETA\"],\"ipfs_hashes\":[\"43f81c6f2c0593bde5a85e09ae662816eca80797\",\"43f81c6f2c0593bde5a85e09ae662816eca80797\"]}}}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0},{\"txid\":\"myasset\",\"vout\":0}]" "{\"address\":{\"transfer\":{\"MYASSET\":50}}}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0},{\"txid\":\"myasset\",\"vout\":0}]" "{\"address\":{\"transferwithmessage\":{\"MYASSET\":50,\"message\":\"hash\",\"expire_time\": utc_time}}}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0},{\"txid\":\"myownership\",\"vout\":0}]" "{\"issuer_address\":{\"reissue\":{\"asset_name\":\"MYASSET\",\"asset_quantity\":2000000}}}"
-> neurai-cli createrawtransaction "[{\"txid\":\"mycoin\",\"vout\":0}]" "[{\"address\":500},{\"address\":{\"issue\":{\"asset_name\":\"MYASSET\",\"asset_quantity\":1000000,\"units\":1,\"reissuable\":0,\"has_ipfs\":0}}}]"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "createrawtransaction", "params": ["[{\"txid\":\"mycoin\",\"vout\":0}]", "{\"data\":\"00010203\"}"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+Replace angle-bracketed values with your inputs and destinations. Include change and owner token outputs as required.
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0}]' '{"<address>":0.01}'
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0}]' '{"data":"00010203"}'
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0}]' '{"tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy":1000.00000000,"<issuer>":{"issue":{"asset_name":"MYASSET","asset_quantity":1000000,"units":1,"reissuable":1,"has_ipfs":0}}}'
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0},{"txid":"<owner_txid>","vout":0}]' '{"tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy":3000.00000000,"<issuer>":{"issue_restricted":{"asset_name":"$MYASSET","asset_quantity":1000000,"verifier_string":"true","units":1,"reissuable":1,"has_ipfs":0}}}'
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0},{"txid":"<owner_txid>","vout":0}]' '{"tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy":20.00000000,"<issuer>":{"issue_unique":{"root_name":"MYASSET","asset_tags":["ALPHA","BETA"]}}}'
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0},{"txid":"<owner_txid>","vout":0}]' '{"tBURNXXXXXXXXXXXXXXXXXXXXXXXVZLroy":200.00000000,"<issuer>":{"reissue":{"asset_name":"MYASSET","asset_quantity":2000000}}}'
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0},{"txid":"<asset_txid>","vout":0}]' '{"<address>":{"transfer":{"MYASSET":50}}}'
+> neurai-cli createrawtransaction '[{"txid":"<txid>","vout":0},{"txid":"<asset_txid>","vout":0}]' '{"<address>":{"transferwithmessage":{"MYASSET":50,"message":"QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E","expire_time":0}}}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "createrawtransaction", "params": [[{"txid":"<txid>","vout":0}], {"data":"00010203"}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## decodeblock
@@ -669,26 +669,26 @@ Arguments:
 
 Result:
 {
-  "hash" : "hash",     (string) the block hash (same as provided)
+  "hash" : "hash",     (string) the computed block hash
   "size" : n,            (numeric) The block size
   "strippedsize" : n,    (numeric) The block size excluding witness data
   "weight" : n           (numeric) The block weight as defined in BIP 141
-  "height" : n,          (numeric) The block height or index
+  "height" : n,          (numeric) The height field in the header
   "version" : n,         (numeric) The block version
   "versionHex" : "00000000", (string) The block version formatted in hexadecimal
   "merkleroot" : "xxxx", (string) The merkle root
-  "tx" : [               (array of string) The transaction ids
-     "transactionid"     (string) The transaction id
-     ,...
-  ],
+  "tx": [ {...}, ... ],   (array) Decoded transactions including inputs and outputs
   "time" : ttt,          (numeric) The block time in seconds since epoch (Jan 1 1970 GMT)
+  "headerhash": "hex",    (string) KAWPOW header hash
+  "mixhash": "hex",       (string) KAWPOW mix hash
+  "nonce64": n,           (numeric) KAWPOW nonce
   "nonce" : n,           (numeric) The nonce
   "bits" : "1d00ffff", (string) The bits
 }
 
 Examples:
-> neurai-cli decodeblock "xxxx"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "decodeblock", "params": ["xxxx"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli decodeblock "<block_hex>"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "decodeblock", "params": ["<block_hex>"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## decoderawtransaction
@@ -735,7 +735,7 @@ Result:
            "message" : "message", (string optional) the message if one was sent
            "expire_time" : n,      (numeric optional) the message epoch expiration time if one was set
          "addresses" : [           (json array of string)
-           "12tvKAXCxZjSmdNbao16dKXC8tRWfcF5oc"   (string) neurai address
+           "<address>"   (string) neurai address
            ,...
          ]
        }
@@ -809,13 +809,19 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## depinchallenge
 &nbsp;<br/>  depinchallenge request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Sign a request with args.type set to receive or admin. Returns challenge, expires_in and type.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depinclearmsg
 &nbsp;<br/>  depinclearmsg request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Use an admin challenge and args.mode (expired, all or hours). Set args.hours for hours mode. Returns removed and remaining.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depindecrypt
 &nbsp;<br/>  depindecrypt "address" "encrypted"
@@ -840,13 +846,19 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## depingetancestorrecipients
 &nbsp;<br/>  depingetancestorrecipients request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Public token query with optional args.max_results and args.stop_at. Returns eligible ancestor recipients.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depingetkemkeys
 &nbsp;<br/>  depingetkemkeys request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Protocol 7 only. Supply 1 to 50 entries in args.addresses. Returns keys with address and kem_key (null when unavailable).
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depingetmsg
 &nbsp;<br/>  depingetmsg "token" ( "fromaddress" )
@@ -886,8 +898,11 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## depingetmsginfo
 &nbsp;<br/>  depingetmsginfo request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Discover the pool with protocol, request_id and timestamp_ms. Returns its identity, accepted_protocols and server_time_ms.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depinkeminfo
 &nbsp;<br/>  depinkeminfo "address"
@@ -917,13 +932,19 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## depinlistsections
 &nbsp;<br/>  depinlistsections request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Use empty args. Returns sections with names, labels and depths. A receive challenge enables personal access information.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depinmcpstatus
 &nbsp;<br/>  depinmcpstatus request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Public query with empty args. Returns enabled, running and worker statistics when configured.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depinopenmsg
 &nbsp;<br/>  depinopenmsg "address" message
@@ -952,8 +973,9 @@ Result:
 "text"        (string) The text of the message
 
 Examples:
-> neurai-cli depinopenmsg "NXholder..." '{"token":"&TEST",...}'
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinopenmsg", "params": ["NXholder...", {"token":"&TEST",...}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli depinopenmsg "<recipient>" '{"token":"&TEST","sender":"<sender>","timestamp":1700000000,"message_type":"private","encrypted_payload_hex":"<payload>","signature_hex":"<signature>"}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "depinopenmsg", "params": ["<recipient>", {"token":"&TEST","sender":"<sender>","timestamp":1700000000,"message_type":"private","encrypted_payload_hex":"<payload>","signature_hex":"<signature>"}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+
 &nbsp;<br> &nbsp;<br/>
 ## depinpoolpkey
 &nbsp;<br/>  depinpoolpkey
@@ -992,8 +1014,11 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## depinpoolstats
 &nbsp;<br/>  depinpoolstats request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Public query with empty args. Returns message counts, payload sizes and memory use.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depinpublishkemkey
 &nbsp;<br/>  depinpublishkemkey "address" ( fee_rate )
@@ -1017,13 +1042,19 @@ Examples:
 &nbsp;<br> &nbsp;<br/>
 ## depinreceivemsg
 &nbsp;<br/>  depinreceivemsg request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Use a receive challenge and optional args.timestamp, after_hash and limit. Returns messages and has_more.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depinreceiveseq
 &nbsp;<br/>  depinreceiveseq request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Use a receive challenge and optional args.cursor, limit and from_timestamp. Returns messages, cursor and has_more.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## depinsendmsg
 &nbsp;<br/>  depinsendmsg "token" "message" "fromaddress"
@@ -1066,8 +1097,11 @@ A protocol 7 request may be signed by a strict PQ address; the caller seals it a
 &nbsp;<br> &nbsp;<br/>
 ## depinsubmitmsg
 &nbsp;<br/>  depinsubmitmsg request
-DePIN protocol 6 (classic mode) or 7 (PQ mode), as the pool serves. One JSON object; legacy signatures are rejected.
-See doc/depin-request-signatures.md and doc/depin-pq-mode.md. Use depinsignrpc method request on the signing wallet.
+Submit a signed request with args.encrypted in classic mode or args.message in PQ mode. Returns result, hash and timestamp.
+Pass one JSON request object. The result above describes the signed response body.
+The pool serves protocol 6 (classic) or 7 (PQ). Use depinsignrpc on the signing wallet for authenticated requests.
+See doc/depin-request-signatures.md and doc/depin-pq-mode.md for request and envelope formats.
+
 &nbsp;<br> &nbsp;<br/>
 ## disconnectnode
 &nbsp;<br/>  disconnectnode "[address]" [nodeid]
@@ -1099,11 +1133,11 @@ Use getdistributionplan to compute the payments, then send them from your wallet
 ## dumpextkeypq
 &nbsp;<br/>  dumpextkeypq
 
-Returns the master PQ extended private key (xpqpriv) for this wallet.
+Returns the master extended private key of an unlocked PQ wallet.
 WARNING: exposes the master secret — keep it safe.
 
 Result:
-"xpqpriv..."   (string) Base58Check-encoded master CExtKeyPQ
+A Base58Check string starting with xpqp on mainnet or tpqp on testnet and regtest.
 
 Examples:
 > neurai-cli dumpextkeypq
@@ -1138,7 +1172,7 @@ Arguments:
 
 Result:
 {                           (json object)
-  "filename" : {        (string) The filename with full absolute path
+  "filename" : "path",   (string) The filename with full absolute path
 }
 
 Examples:
@@ -1259,7 +1293,7 @@ Examples:
 ## exportxpqpub
 &nbsp;<br/>  exportxpqpub count ( chain offset )
 
-Generates a batch of count ML-DSA-44 public keys and returns the xpqpub blob.
+Generate ML-DSA-44 public keys from an unlocked PQ wallet.
 
 Arguments:
 1. count   (numeric, required) Number of pubkeys to generate (max 1000)
@@ -1267,7 +1301,8 @@ Arguments:
 3. offset  (numeric, optional, default=0) Starting index
 
 Result:
-"hex"   (string) Hex-encoded xpqpub binary blob
+An object with chain, offset and count (numbers), merkle_root (hex string)
+and hex (the hex-encoded xpqpub binary blob).
 
 Examples:
 > neurai-cli exportxpqpub 20
@@ -1286,13 +1321,13 @@ Arguments:
 4. "asset_data"       (string, optional) The asset data (ipfs or a hash) to be applied to the transfer of the owner token
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli freezeaddress "$RESTRICTED_ASSET" "address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezeaddress", "params": ["$RESTRICTED_ASSET" "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli freezeaddress "$RESTRICTED_ASSET" "address" "change_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezeaddress", "params": ["$RESTRICTED_ASSET" "address" "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli freezeaddress '$RESTRICTED_ASSET' "address"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezeaddress", "params": ["$RESTRICTED_ASSET", "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli freezeaddress '$RESTRICTED_ASSET' "address" "change_address"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezeaddress", "params": ["$RESTRICTED_ASSET", "address", "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## freezedepin
@@ -1310,11 +1345,11 @@ Arguments:
 3. "change_address"   (string, optional) The change address for the owner token
 
 Result:
-"txid"                (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli freezedepin "&FRANCE" "address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezedepin", "params": ["&FRANCE" "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezedepin", "params": ["&FRANCE", "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## freezerestrictedasset
@@ -1328,13 +1363,13 @@ Arguments:
 3. "asset_data"       (string, optional) The asset data (ipfs or a hash) to be applied to the transfer of the owner token
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli freezerestrictedasset "$RESTRICTED_ASSET"
+> neurai-cli freezerestrictedasset '$RESTRICTED_ASSET'
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezerestrictedasset", "params": ["$RESTRICTED_ASSET"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli freezerestrictedasset "$RESTRICTED_ASSET" "change_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezerestrictedasset", "params": ["$RESTRICTED_ASSET" "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli freezerestrictedasset '$RESTRICTED_ASSET' "change_address"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "freezerestrictedasset", "params": ["$RESTRICTED_ASSET", "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## fundrawtransaction
@@ -1445,8 +1480,8 @@ Result:
 "accountname"        (string) the account address
 
 Examples:
-> neurai-cli getaccount "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaccount", "params": ["1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaccount "<address1>"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaccount", "params": ["<address1>"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getaccountaddress
@@ -1497,15 +1532,15 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## getaddressbalance
-&nbsp;<br/>  getaddressbalance
+&nbsp;<br/>  getaddressbalance {"addresses":["address",...]} ( includeAssets )
 
-Returns the balance for an address(es) (requires addressindex to be enabled).
+Return balances for one or more addresses (requires addressindex to be enabled).
 
 Arguments:
 {
-  "addresses:"
+  "addresses":
     [
-      "address"  (string) The base58check encoded address
+      "address"  (string) A Neurai address (Base58, AuthScript, strict PQ or strict ECDSA)
       ,...
     ]
 },
@@ -1514,27 +1549,27 @@ Arguments:
 
 Result:
 {
-  "balance"  (string) The current balance in satoshis
-  "received"  (string) The total number of satoshis received (including change)
+  "balance"  (number) Current balance in base units
+  "received"  (number) Base units received (including change)
 }
 OR
 [
   {
     "assetName"  (string) The asset associated with the balance (XNA for Neurai)
-    "balance"  (string) The current balance in satoshis
-    "received"  (string) The total number of satoshis received (including change)
+    "balance"  (number) Current balance in base units
+    "received"  (number) Base units received (including change)
   },...
 
 ]
 Examples:
-> neurai-cli getaddressbalance '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}'
-> neurai-cli getaddressbalance '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}', true
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressbalance", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressbalance", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}, true] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddressbalance '{"addresses": ["<address>"]}'
+> neurai-cli getaddressbalance '{"addresses": ["<address>"]}' true
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressbalance", "params": [{"addresses": ["<address>"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressbalance", "params": [{"addresses": ["<address>"]}, true] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getaddressdeltas
-&nbsp;<br/>  getaddressdeltas
+&nbsp;<br/>  getaddressdeltas {"addresses":["address",...]}
 
 Returns all changes for an address (requires addressindex to be enabled).
 
@@ -1542,7 +1577,7 @@ Arguments:
 {
   "addresses"
     [
-      "address"  (string) The base58check encoded address
+      "address"  (string) A Neurai address (Base58, AuthScript, strict PQ or strict ECDSA)
       ,...
     ]
   "start" (number) The start block height
@@ -1558,16 +1593,18 @@ Result:
     "satoshis"  (number) The difference of satoshis
     "txid"  (string) The related txid
     "index"  (number) The related input or output index
+    "blockindex" (number) Transaction position in the block
     "height"  (number) The block height
-    "address"  (string) The base58check encoded address
+    "address"  (string) A Neurai address (Base58, AuthScript, strict PQ or strict ECDSA)
   }
 ]
+With chainInfo and a height range, the result is an object containing deltas, start and end.
 
 Examples:
-> neurai-cli getaddressdeltas '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}'
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressdeltas", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli getaddressdeltas '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"],"assetName":"MY_ASSET"}'
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressdeltas", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"],"assetName":"MY_ASSET"}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddressdeltas '{"addresses": ["<address>"]}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressdeltas", "params": [{"addresses": ["<address>"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddressdeltas '{"addresses": ["<address>"],"assetName":"MY_ASSET"}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressdeltas", "params": [{"addresses": ["<address>"],"assetName":"MY_ASSET"}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getaddressesbyaccount
@@ -1590,7 +1627,7 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## getaddressmempool
-&nbsp;<br/>  getaddressmempool
+&nbsp;<br/>  getaddressmempool {"addresses":["address",...]} ( includeAssets )
 
 Returns all mempool deltas for an address (requires addressindex to be enabled).
 
@@ -1598,7 +1635,7 @@ Arguments:
 {
   "addresses"
     [
-      "address"  (string) The base58check encoded address
+      "address"  (string) A Neurai address (Base58, AuthScript, strict PQ or strict ECDSA)
       ,...
     ]
 },
@@ -1607,34 +1644,34 @@ Arguments:
 Result:
 [
   {
-    "address"  (string) The base58check encoded address
+    "address"  (string) A Neurai address (Base58, AuthScript, strict PQ or strict ECDSA)
     "assetName"  (string) The name of the associated asset (XNA for Neurai)
     "txid"  (string) The related txid
     "index"  (number) The related input or output index
     "satoshis"  (number) The difference of satoshis
     "timestamp"  (number) The time the transaction entered the mempool (seconds)
     "prevtxid"  (string) The previous txid (if spending)
-    "prevout"  (string) The previous transaction output index (if spending)
+    "prevout"  (number) The previous transaction output index (if spending)
   }
 ]
 
 Examples:
-> neurai-cli getaddressmempool '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}'
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressmempool", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli getaddressmempool '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}', true
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressmempool", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}, true] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddressmempool '{"addresses": ["<address>"]}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressmempool", "params": [{"addresses": ["<address>"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddressmempool '{"addresses": ["<address>"]}' true
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressmempool", "params": [{"addresses": ["<address>"]}, true] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getaddresstxids
-&nbsp;<br/>  getaddresstxids
+&nbsp;<br/>  getaddresstxids {"addresses":["address",...]} ( includeAssets )
 
-Returns the txids for an address(es) (requires addressindex to be enabled).
+Return transaction IDs for one or more addresses (requires addressindex to be enabled).
 
 Arguments:
 {
   "addresses"
     [
-      "address"  (string) The base58check encoded address
+      "address"  (string) A Neurai address (Base58, AuthScript, strict PQ or strict ECDSA)
       ,...
     ]
   "start" (number, optional) The start block height
@@ -1649,14 +1686,14 @@ Result:
 ]
 
 Examples:
-> neurai-cli getaddresstxids '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}'
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddresstxids", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli getaddresstxids '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}', true
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddresstxids", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}, true] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddresstxids '{"addresses": ["<address>"]}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddresstxids", "params": [{"addresses": ["<address>"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddresstxids '{"addresses": ["<address>"]}' true
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddresstxids", "params": [{"addresses": ["<address>"]}, true] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getaddressutxos
-&nbsp;<br/>  getaddressutxos
+&nbsp;<br/>  getaddressutxos {"addresses":["address",...]}
 
 Returns all unspent outputs for an address (requires addressindex to be enabled).
 
@@ -1664,31 +1701,32 @@ Arguments:
 {
   "addresses"
     [
-      "address"  (string) The base58check encoded address
+      "address"  (string) A Neurai address (Base58, AuthScript, strict PQ or strict ECDSA)
       ,...
     ],
-  "chainInfo",  (boolean, optional, default false) Include chain info with results
+  "chainInfo"  (boolean, optional, default false) Include chain info with results
   "assetName"   (string, optional) Get UTXOs for a particular asset instead of XNA ('*' for all assets).
 }
 
 Result
 [
   {
-    "address"  (string) The address base58check encoded
+    "address"  (string) The Neurai address
     "assetName" (string) The asset associated with the UTXOs (XNA for Neurai)
     "txid"  (string) The output txid
     "height"  (number) The block height
     "outputIndex"  (number) The output index
-    "script"  (strin) The script hex encoded
+    "script"  (string) The script hex encoded
     "satoshis"  (number) The number of satoshis of the output
   }
 ]
+With chainInfo, the result is an object containing utxos, hash and height.
 
 Examples:
-> neurai-cli getaddressutxos '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}'
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressutxos", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli getaddressutxos '{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"],"assetName":"MY_ASSET"}'
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressutxos", "params": [{"addresses": ["12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX"],"assetName":"MY_ASSET"}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddressutxos '{"addresses": ["<address>"]}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressutxos", "params": [{"addresses": ["<address>"]}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getaddressutxos '{"addresses": ["<address>"],"assetName":"MY_ASSET"}'
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getaddressutxos", "params": [{"addresses": ["<address>"],"assetName":"MY_ASSET"}] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getassetdata
@@ -1759,7 +1797,7 @@ As a json rpc call
 ## getbestblockhash
 &nbsp;<br/>  getbestblockhash
 
-Returns the hash of the best (tip) block in the longest blockchain.
+Return the hash of the active chain tip.
 
 Result:
 "hex"      (string) the block hash hex encoded
@@ -1802,6 +1840,9 @@ Result (for verbosity = 1):
   ],
   "time" : ttt,          (numeric) The block time in seconds since epoch (Jan 1 1970 GMT)
   "mediantime" : ttt,    (numeric) The median block time in seconds since epoch (Jan 1 1970 GMT)
+  "headerhash": "hex",    (string) KAWPOW header hash
+  "mixhash": "hex",       (string) KAWPOW mix hash
+  "nonce64": n,           (numeric) KAWPOW nonce
   "nonce" : n,           (numeric) The nonce
   "bits" : "1d00ffff", (string) The bits
   "difficulty" : x.xxx,  (numeric) The difficulty
@@ -1836,11 +1877,21 @@ Result:
   "headers": xxxxxx,        (numeric) the current number of headers we have validated
   "bestblockhash": "...", (string) the hash of the currently best block
   "difficulty": xxxxxx,     (numeric) the current difficulty
+  "difficulty_algorithm": "xxx", (string) BTC or DGW-180
+  "DGW_activation_height": n,    (number) included before DGW activation
+  "zk_portable_tree": {...},     (object) activation_height, active_at_tip and active_for_next_block
   "mediantime": xxxxxx,     (numeric) median time for the current best block
   "verificationprogress": xxxx, (numeric) estimate of verification progress [0..1]
   "chainwork": "xxxx"     (string) total amount of work in active chain, in hexadecimal
   "size_on_disk": xxxxxx,   (numeric) the estimated size of the block and undo files on disk
   "pruned": xx,             (boolean) if the blocks are subject to pruning
+  "positronic": {           (object) Positronic upgrade schedule
+    "unified": b,           (boolean) whether all rules share the same schedule
+    "activation_height": n, (numeric or null) common height, null if split or unscheduled
+    "active_at_tip": b,     (boolean) all rules apply to the current block
+    "active_for_next_block": b, (boolean) all rules apply to the candidate block
+    "heights": {...}        (object) first block per rule, null if unscheduled
+  },
   "zk_public_tree": {       (object) profile-2 public-transition activation
     "activation_height": n, (numeric or null) scheduled height, null when unscheduled
     "active_at_tip": b,     (boolean) whether the current block uses profile 2
@@ -1904,7 +1955,7 @@ Examples:
 ## getblockcount
 &nbsp;<br/>  getblockcount
 
-Returns the number of blocks in the longest blockchain.
+Return the height of the active chain tip. Genesis has height zero.
 
 Result:
 n    (numeric) The current block count
@@ -1912,6 +1963,24 @@ n    (numeric) The current block count
 Examples:
 > neurai-cli getblockcount
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getblockcount", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+
+&nbsp;<br> &nbsp;<br/>
+## getblockdeltas
+&nbsp;<br/>  getblockdeltas "blockhash"
+
+Return address changes for an active-chain block. Requires the block data on disk
+and -spentindex for previous outputs. Pruned blocks may be unavailable.
+
+Arguments:
+1. "blockhash" (string, required) The block hash in hex.
+
+Result:
+A block object with hash, height, confirmations and a deltas array. Each entry
+contains txid, index, inputs and outputs. Amounts in satoshis are signed base units.
+
+Examples:
+> neurai-cli getblockdeltas "<blockhash>"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getblockdeltas", "params": ["<blockhash>"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getblockhash
@@ -1931,14 +2000,14 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## getblockhashes
-&nbsp;<br/>  getblockhashes timestamp
+&nbsp;<br/>  getblockhashes high low ( options )
 
-Returns array of hashes of blocks within the timestamp range provided.
+List block hashes in the given timestamp range. Requires -timestampindex.
 
 Arguments:
 1. high         (numeric, required) The newer block timestamp
 2. low          (numeric, required) The older block timestamp
-3. options      (string, required) A json object
+3. options      (object, optional) Filters and output format
     {
       "noOrphans":true   (boolean) will only include blocks on the main chain
       "logicalTimes":true   (boolean) will include logical timestamps with hashes
@@ -1962,13 +2031,13 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## getblockheader
-&nbsp;<br/>  getblockheader "hash" ( verbose )
+&nbsp;<br/>  getblockheader "blockhash" ( verbose )
 
-If verbose is false, returns a string that is serialized, hex-encoded data for blockheader 'hash'.
-If verbose is true, returns an Object with information about blockheader <hash>.
+If verbose is false, returns a string that is serialized, hex-encoded data for the block header.
+If verbose is true, returns an Object with information about the block header.
 
 Arguments:
-1. "hash"          (string, required) The block hash
+1. "blockhash"     (string, required) The block hash
 2. verbose           (boolean, optional, default=true) true for a json object, false for the hex encoded data
 
 Result (for verbose = true):
@@ -1998,7 +2067,7 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## getblocktemplate
-&nbsp;<br/>  getblocktemplate ( TemplateRequest )
+&nbsp;<br/>  getblocktemplate ( template_request )
 
 If the request parameters include a 'mode' key, that is used to explicitly select between the default 'template' request or a 'proposal'.
 It returns data needed to construct a block to work on.
@@ -2078,17 +2147,11 @@ Examples:
 &nbsp;<br/>  getcacheinfo
 
 Result:
-[
-  uxto cache size:
-  asset total (exclude dirty):
-  asset address map:
-  asset address balance:
-  my unspent asset:
-  reissue data:
-  asset metadata map:
-  asset metadata list (est):
-  dirty cache (est):
-]
+An array containing one object with memory estimates in bytes.
+The object includes "uxto cache size" (legacy spelling), "asset total (exclude dirty)",
+"reissue tracking (memory only)", "asset metadata map", "asset metadata list (est)",
+"dirty cache (est)" and "dirty cache V2 (est)".
+The nested "asset data" object contains "asset address balance" and "reissue data".
 
 Examples:
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getcacheinfo", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
@@ -2232,20 +2295,25 @@ Examples:
 ## getdistributestatus
 &nbsp;<br/>  getdistributestatus "asset_name" snapshot_height "distribution_asset_name" gross_distribution_amount ( "exception_addresses" )
 
-Give information about the status of the distribution
+Look up a historical distribution recorded before NIP-048. Requires -assetindex and -assetrewards.
+Use getdistributionplan for new distributions.
 
 Arguments:
-1. "asset_name"                 (string, required) The reward will be distributed all owners of this asset
+1. "asset_name"                 (string, required) The asset whose holders received the distribution
 2. "snapshot_height"            (number, required) The block height of the ownership snapshot
-3. "distribution_asset_name"    (string, required) The name of the asset that will be distributed, or XNA
-4. "gross_distribution_amount"  (number, required) The amount of the distribution asset that will be split amongst all owners
+3. "distribution_asset_name"    (string, required) The asset distributed, or XNA
+4. "gross_distribution_amount"  (number, required) The original gross distribution amount
 5. "exception_addresses"        (string, optional) Ownership addresses that should be excluded
+
+Result:
+An object with Asset Name, Height (string), Distribution Name, Distribution Amount and Status,
+or the string "Distribution not found" when no matching record exists.
 
 Examples:
 > neurai-cli getdistributestatus "TRONCO" 12345 "XNA" 1000
-> neurai-cli getdistributestatus "PHATSTACKS" 12345 "DIVIDENDS" 1000 "mwN7xC3yomYdvJuVXkVC7ymY9wNBjWNduD,n4Rf18edydDaRBh7t6gHUbuByLbWEoWUTg"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getdistributestatus", "params": ["TRONCO" 34987 "DIVIDENDS" 100000] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getdistributestatus", "params": ["PHATSTACKS" 34987 "XNA" 100000 "mwN7xC3yomYdvJuVXkVC7ymY9wNBjWNduD,n4Rf18edydDaRBh7t6gHUbuByLbWEoWUTg"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getdistributestatus "PHATSTACKS" 12345 "DIVIDENDS" 1000 "<address1>,<address2>"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getdistributestatus", "params": ["TRONCO", 34987, "DIVIDENDS", 100000] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getdistributestatus", "params": ["PHATSTACKS", 34987, "XNA", 100000, "<address1>,<address2>"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getdistributionbatches
@@ -2320,7 +2388,7 @@ Arguments:
        "txid": "hex",                 (see getsnapshotannouncement); the plan then commits to it (format version 2)
        "block_hash": "hex"            (optional) Its block, for nodes without -txindex
      },
-     "qualifier": "#TAG",           (string, optional) Only holders tagged with this qualifier at the height
+     "qualifier": "#TAG",           (string, optional) Only holders directly tagged at the height. Retired subqualifiers are ineligible
      "weights": {"address": n, ...}, (object, optional) Weights of a work report, positive integers; they replace
                                        the holdings, and holders without a weight are excluded
      "report": {"txid": "hex", "block_hash": "hex"} (object, optional) The owner token transfer that anchored
@@ -2450,6 +2518,7 @@ Result:
   "headers": n,                        (numeric) best validated header height
   "header_batches": n,                 (numeric) requested header batches received
   "headers_in_batches": n,             (numeric) headers in those batches
+  "unsolicited_header_responses": n,      (numeric) header responses without a matching request
   "average_request_to_response_us": n, (numeric) average request-to-response time
   "average_validation_us": n,          (numeric) average local processing time
   "peers": [ ... ]                      (array) per-peer timing counters
@@ -2463,11 +2532,10 @@ Examples:
 ## getinfo
 &nbsp;<br/>  getinfo
 
-DEPRECATED. Returns an object containing various state info.
+DEPRECATED. Use getblockchaininfo, getnetworkinfo and getwalletinfo for current node and wallet details.
 
 Result:
 {
-  "deprecation-warning": "..." (string) warning that the getinfo command is deprecated and will be removed in 0.16
   "version": xxxxx,           (numeric) the server version
   "protocolversion": xxxxx,   (numeric) the protocol version
   "walletversion": xxxxx,     (numeric) the wallet version
@@ -2492,7 +2560,7 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## getkawpowhash
-&nbsp;<br/>  getkawpowhash "header_hash" "mix_hash" nonce, height, "target"
+&nbsp;<br/>  getkawpowhash "header_hash" "mix_hash" "nonce" height ( "target" )
 
 Get the kawpow hash for a block given its block data
 
@@ -2504,16 +2572,19 @@ Arguments
 5. "target"             (string, optional) the target to meet (exactly 64 hex digits)
 
 Result:
+An object with digest and mix_hash (hex), info (string) and result (string "true" or "false")
+indicating whether the mix hash matches. If a target is supplied, meets_target is also a string flag.
 
 Examples:
 > neurai-cli getkawpowhash "header_hash" "mix_hash" "0x100000" 2456
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getkawpowhash", "params": ["header_hash" "mix_hash" "0x100000" 2456] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getkawpowhash", "params": ["header_hash", "mix_hash", "0x100000", 2456] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getmasterkeyinfo
 &nbsp;<br/>  getmasterkeyinfo
 
-Fetches and displays the master private key and the master public key.
+Display the master private and public keys.
+WARNING: This reveals private keys that control wallet funds. Never share this output.
 
 Result:
 {                           (json object)
@@ -2724,14 +2795,13 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## getmywords
-&nbsp;<br/>  getmywords ( "account" )
+&nbsp;<br/>  getmywords
 
-Returns the 12 words and passphrase used by BIP39 to generate the wallets private keys
-Only returns value if wallet was created by the 12 words import/generation
+Return the BIP39 recovery words and optional passphrase of the unlocked wallet.
+WARNING: Anyone with these recovery secrets can control the wallet. Never share them.
 
 Result:
-"word_list:"    (string) A string of words separated by spaces
-"passphrase:"    (optional) Only show if passphrase was used when creating the wallet
+An object with word_list (space-separated words) and optional passphrase (string).
 
 Examples:
 > neurai-cli getmywords
@@ -2791,7 +2861,7 @@ Returns an object containing various state info regarding P2P networking.
 Result:
 {
   "version": xxxxx,                      (numeric) the server version
-  "subversion": "/Satoshi:x.x.x/",     (string) the server subversion string
+  "subversion": "/Neurai:x.x.x/",     (string) the server subversion string
   "protocolversion": xxxxx,              (numeric) the protocol version
   "localservices": "xxxxxxxxxxxxxxxx", (string) the services we offer to the network
   "localrelay": true|false,              (bool) true if transaction relay is requested from peers
@@ -2846,6 +2916,14 @@ Examples:
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getnewaddress", "params": ["", "pq"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
+## getnewprivateaddress
+&nbsp;<br/>  getnewprivateaddress
+Derive a new experimental Seldon v1 network recipient from the unlocked BIP39 wallet.
+Returns a lowercase xsel address string for receiving private payments on the configured network.
+Issuing an address reserves one of 64 accounts in this scope. Back up the wallet after each issue.
+Use for testing only. Issuing an address does not transfer funds or recover previous accounts.
+
+&nbsp;<br> &nbsp;<br/>
 ## getpeerinfo
 &nbsp;<br/>  getpeerinfo
 
@@ -2870,7 +2948,7 @@ Result:
     "minping": n,              (numeric) minimum observed ping time (if any at all)
     "pingwait": n,             (numeric) ping wait (if non-zero)
     "version": v,              (numeric) The peer version, such as 7001
-    "subver": "/Satoshi:0.8.5/",  (string) The string version
+    "subver": "/Neurai:x.x.x/",  (string) The string version
     "inbound": true|false,     (boolean) Inbound (true) or Outbound (false)
     "addnode": true|false,     (boolean) Whether connection was due to addnode/-connect or if it was an automatic/inbound connection
     "startingheight": n,       (numeric) The starting height (block) of the peer
@@ -2899,27 +2977,20 @@ Examples:
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getpeerinfo", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
-## getprivacypoolinfo
-&nbsp;<br/>  getprivacypoolinfo pool ( limit )
-
-Read public state-thread identity and confirmed state, without registering a pool.
-Requires -spentindex and -txindex and readable historical transactions.
-pool: {"txid": birth_txid, "vout": birth_output}
-limit: maximum transitions to follow (default 100, maximum 1000).
-history_complete=false means current_state is unknown; continue with next_cursor.
-The reported profile describes the transport, not an audited privacy circuit.
+## getprivatebalance
+&nbsp;<br/>  getprivatebalance ( minconf account )
+Return Seldon v1 network balances as decimal base-unit strings. Defaults to one confirmation and all issued accounts.
+Issue or restore an address before scanning. The result contains height (number) and confirmed, immature,
+pending, reserved, spent and orphaned (separate amount strings). Only confirmed counts as available.
 
 &nbsp;<br> &nbsp;<br/>
-## getprivacypoolupdates
-&nbsp;<br/>  getprivacypoolupdates pool ( cursor limit )
-
-Return confirmed public pool transactions, including complete witnesses, in state-thread order.
-pool: {"txid": birth_txid, "vout": birth_output}; no registry or viewing key.
-cursor: null for birth, otherwise the unchanged next_cursor from a previous query.
-limit: maximum updates (default 100, maximum 1000); pages also have a 1 MiB raw-byte limit.
-Pages pin one chain snapshot; a completed cursor refreshes to the current tip.
-A reorganized snapshot or foreign/tampered cursor is rejected. Mempool spends are excluded.
-No matching successor ends this transport; it does not prove the contract is closed.
+## getprivatepayment
+&nbsp;<br/>  getprivatepayment ( original_txid )
+Inspect an outgoing Seldon v1 payment. Defaults to the last saved payment. Requires an unlocked wallet.
+Returns the recipient, net amount and fee in base units, account, attempt count, state and review tip.
+The response object includes original, current, attempts, tip, status, destination, amount, fee, account and kind.
+It includes settled for a confirmed attempt or a warning for status spent.
+A spent result can mean a later attempt is missing from this backup. Verify settlement before paying again.
 
 &nbsp;<br> &nbsp;<br/>
 ## getpubkey
@@ -2934,10 +3005,10 @@ Arguments:
 Result:
 {
   "address": "address",         (string) The Neurai address
-  "pubkey": "hex",              (string) The public key in hex format
-  "revealed": true|false,         (boolean) Whether the public key has been revealed
-  "height": n,                    (numeric) Block height where it was revealed
-  "txid": "hash",               (string) Transaction ID where it was revealed
+  "pubkey": "hex",              (string) Public key in hex, empty if unrevealed
+  "revealed": n,                  (numeric) 1 if revealed, 0 otherwise
+  "height": n,                    (numeric) Block height of the reveal, or 0
+  "txid": "hash",               (string) Transaction ID of the reveal, or empty
   "kem_keys": [                   (array) Registered reception keys, at most one per suite
     {
       "suite": "ML-KEM-768",     (string) The KEM suite
@@ -2951,8 +3022,8 @@ Result:
 }
 
 Examples:
-> neurai-cli getpubkey "NXa1b2c3d4e5f6..."
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getpubkey", "params": ["NXa1b2c3d4e5f6..."] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli getpubkey "<address>"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getpubkey", "params": ["<address>"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getrawchangeaddress
@@ -3074,6 +3145,7 @@ Result (if verbose is set to true):
      }
      ,...
   ],
+  "height": n,            (numeric, optional) Block height, or -1 outside the active chain
   "blockhash" : "hash",   (string) the block hash
   "confirmations" : n,      (numeric) The confirmations
   "time" : ttt,             (numeric) The transaction time in seconds since epoch (Jan 1 1970 GMT)
@@ -3128,16 +3200,16 @@ amount   (numeric) The total amount in XNA received at this address.
 Examples:
 
 The amount from transactions with at least 1 confirmation
-> neurai-cli getreceivedbyaddress "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX"
+> neurai-cli getreceivedbyaddress "<address1>"
 
 The amount including unconfirmed transactions, zero confirmations
-> neurai-cli getreceivedbyaddress "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" 0
+> neurai-cli getreceivedbyaddress "<address1>" 0
 
 The amount with at least 6 confirmations
-> neurai-cli getreceivedbyaddress "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" 6
+> neurai-cli getreceivedbyaddress "<address1>" 6
 
 As a json rpc call
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getreceivedbyaddress", "params": ["1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX", 6] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getreceivedbyaddress", "params": ["<address1>", 6] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getrpcinfo
@@ -3156,6 +3228,15 @@ Result:
 }
 > neurai-cli getrpcinfo
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getrpcinfo", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+
+&nbsp;<br> &nbsp;<br/>
+## getseldonstate
+&nbsp;<br/>  getseldonstate ( "profile" )
+Read the confirmed Seldon v1 network pool at the active tip.
+The optional profile must match the configured verification key fingerprint.
+Returns protocol, version, profile, height, blockhash, active and the counts leaves and spent.
+Balance fields balance, deposited and outflow are decimal strings in base units. Outflow includes payouts and pool-paid fees.
+Pending actions are excluded. Before activation the counters and amounts are zero.
 
 &nbsp;<br> &nbsp;<br/>
 ## getsilentpaymentcode
@@ -3333,7 +3414,7 @@ Result:
 }
 
 Examples:
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getsnapshot", "params": ["ASSET_NAME" 28546] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getsnapshot", "params": ["ASSET_NAME", 28546] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getsnapshotannouncement
@@ -3413,23 +3494,24 @@ Result:
 
 Examples:
 > neurai-cli getsnapshotrequest "TRONCO" 12345
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getsnapshotrequest", "params": ["PHATSTACKS" 34987] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "getsnapshotrequest", "params": ["PHATSTACKS", 34987] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## getspentinfo
-&nbsp;<br/>  getspentinfo
+&nbsp;<br/>  getspentinfo {"txid":"hash","index":n}
 
-Returns the txid and index where an output is spent.
+Look up a spent output with -spentindex. The named object parameter is txid_index.
 
 Arguments:
 {
   "txid" (string) The hex string of the txid
-  "index" (number) The start block height
+  "index" (number) The zero-based output number in the funding transaction
 }
 
 Result:
 {
   "txid"  (string) The transaction id
+  "height" (number) The spending block height
   "index"  (number) The spending input index
   ,...
 }
@@ -3453,6 +3535,8 @@ Result:
   "amount" : x.xxx,        (numeric) The transaction amount in XNA
   "fee": x.xxx,            (numeric) The amount of the fee in XNA. This is negative and only available for the
                               'send' category of transactions.
+  "trusted": b,             (boolean, optional) Whether unconfirmed outputs are considered safe to spend
+  "walletconflicts": [...], (array) Conflicting wallet transaction IDs
   "confirmations" : n,     (numeric) The number of confirmations
   "blockhash" : "hash",  (string) The block hash
   "blockindex" : xx,       (numeric) The index of the transaction in the block that includes it
@@ -3608,6 +3692,7 @@ Returns an object containing various wallet state info.
 Result:
 {
   "walletname": xxxxx,             (string) the wallet name
+  "walletdb": "bdb",         (string) wallet database backend (bdb or sqlite)
   "walletversion": xxxxx,          (numeric) the wallet version
   "addresstype": "type",           (string) the address type fixed when the wallet was created (-addresstype): legacy, pq or ecdsa
   "balance": xxxxxxx,              (numeric) the total confirmed balance of the wallet in XNA
@@ -3616,6 +3701,8 @@ Result:
   "txcount": xxxxxxx,              (numeric) the total number of transactions in the wallet
   "keypoololdest": xxxxxx,         (numeric) the timestamp (seconds since Unix epoch) of the oldest pre-generated key in the key pool
   "keypoolsize": xxxx,             (numeric) how many new keys are pre-generated (only counts external keys)
+  "keypoolsize_strict_ecdsa": n,          (number, optional) External strict ECDSA keys
+  "keypoolsize_strict_ecdsa_internal": n, (number, optional) Internal strict ECDSA keys
   "keypoolsize_hd_internal": xxxx, (numeric) how many new keys are pre-generated for internal use (used for change outputs, only appears if the wallet is using this feature, otherwise external keys are used)
   "unlocked_until": ttt,           (numeric) the timestamp in seconds since epoch (midnight Jan 1 1970 GMT) that the wallet is unlocked for transfers, or 0 if the wallet is locked
   "paytxfee": x.xxxx,              (numeric) the transaction fee configuration, set in XNA/kB
@@ -3739,7 +3826,7 @@ As a JSON-RPC call
 
 &nbsp;<br> &nbsp;<br/>
 ## importprunedfunds
-&nbsp;<br/>  importprunedfunds
+&nbsp;<br/>  importprunedfunds "rawtransaction" "txoutproof"
 
 Imports funds without rescan. Corresponding address or script must previously be included in wallet. Aimed towards pruned wallets. The end-user is responsible to import additional transactions that subsequently spend the imported outputs or rescan after the point in the blockchain the transaction is included.
 
@@ -3792,7 +3879,8 @@ Result:
 }
 
 Examples:
-> neurai-cli importsilentpaymentviewkey "<hex>" "<hex>" 0
+> neurai-cli -stdin importsilentpaymentviewkey
+Enter the scan private key, spend public key and optional start height on separate lines, then end input.
 
 &nbsp;<br> &nbsp;<br/>
 ## importwallet
@@ -3816,26 +3904,26 @@ Import using the json rpc call
 
 &nbsp;<br> &nbsp;<br/>
 ## issue
-&nbsp;<br/>  issue "asset_name" qty "( to_address )" "( change_address )" ( units ) ( reissuable ) ( has_ipfs ) "( ipfs_hash )"
+&nbsp;<br/>  issue "asset_name" ( qty "to_address" "change_address" units reissuable has_ipfs "ipfs_hash" )
 
 Issue an asset, subasset or unique asset.
 Asset name must not conflict with any existing asset.
-Unit as the number of decimals precision for the asset (0 for whole units ("1"), 8 for max precision ("1.00000000")
+Units specify the number of decimal places.
 Reissuable is true/false for whether additional units can be issued by the original issuer.
 If issuing a unique asset these values are required (and will be defaulted to): qty=1, units=0, reissuable=false.
 
 Arguments:
 1. "asset_name"            (string, required) a unique name
 2. "qty"                   (numeric, optional, default=1) the number of units to be issued
-3. "to_address"            (string), optional, default=""), address asset will be sent to, if it is empty, address will be generated for you
-4. "change_address"        (string), optional, default=""), address the the xna change will be sent to, if it is empty, change address will be generated for you
-5. "units"                 (integer, optional, default=0, min=0, max=8), the number of decimals precision for the asset (0 for whole units ("1"), 8 for max precision ("1.00000000")
-6. "reissuable"            (boolean, optional, default=true (false for unique assets)), whether future reissuance is allowed
+3. "to_address"            (string, optional) Destination address. Omit or leave empty to generate a new address.
+4. "change_address"        (string, optional) XNA change address. Omit or leave empty for wallet-selected change.
+5. "units"                 (integer, optional, default=0, min=0, max=8), number of decimal places
+6. "reissuable"            (boolean, optional, default=true (false for unique assets and message channels)), whether future reissuance is allowed
 7. "has_ipfs"              (boolean, optional, default=false), whether ipfs hash is going to be added to the asset
-8. "ipfs_hash"             (string, optional but required if has_ipfs = 1), an ipfs hash or a txid hash once RIP5 is activated
+8. "ipfs_hash"             (string, optional but required if has_ipfs = 1), an IPFS hash or, when messaging is active, a transaction ID
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli issue "ASSET_NAME" 1000
@@ -3848,11 +3936,11 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## issuequalifierasset
-&nbsp;<br/>  issuequalifierasset "asset_name" qty "( to_address )" "( change_address )" ( has_ipfs ) "( ipfs_hash )"
+&nbsp;<br/>  issuequalifierasset "asset_name" ( qty "to_address" "change_address" has_ipfs "ipfs_hash" )
 
-Issue an qualifier or sub qualifier asset
+Issue a qualifier or sub-qualifier asset.
 If the '#' character isn't added, it will be added automatically
-Amount is a number between 1 and 10
+Issue between 1 and 10 whole units.
 Asset name must not conflict with any existing asset.
 Unit is always set to Zero (0) for qualifier assets
 Reissuable is always set to false for qualifier assets
@@ -3860,30 +3948,26 @@ Reissuable is always set to false for qualifier assets
 Arguments:
 1. "asset_name"            (string, required) a unique name
 2. "qty"                   (numeric, optional, default=1) the number of units to be issued
-3. "to_address"            (string), optional, default=""), address asset will be sent to, if it is empty, address will be generated for you
-4. "change_address"        (string), optional, default=""), address the the xna change will be sent to, if it is empty, change address will be generated for you
+3. "to_address"            (string, optional) Destination address. Omit or leave empty to generate a new address.
+4. "change_address"        (string, optional) XNA change address. Omit or leave empty for wallet-selected change.
 5. "has_ipfs"              (boolean, optional, default=false), whether ipfs hash is going to be added to the asset
-6. "ipfs_hash"             (string, optional but required if has_ipfs = 1), an ipfs hash or a txid hash once RIP5 is activated
+6. "ipfs_hash"             (string, optional but required if has_ipfs = 1), an IPFS hash or, when messaging is active, a transaction ID
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli issuequalifierasset "#ASSET_NAME" 1000
-> neurai-cli issuequalifierasset "ASSET_NAME" 1000 "myaddress"
-> neurai-cli issuequalifierasset "#ASSET_NAME" 1000 "myaddress" "changeaddress"
-> neurai-cli issuequalifierasset "ASSET_NAME" 1000 "myaddress" "changeaddress"
-> neurai-cli issuequalifierasset "#ASSET_NAME" 1000 "myaddress" "changeaddress" true QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E
-> neurai-cli issuequalifierasset "ASSET_NAME/SUB_QUALIFIER" 1000 "myaddress" "changeaddress"
-> neurai-cli issuequalifierasset "#ASSET_NAME"
+> neurai-cli issuequalifierasset "#QUALIFIER"
+> neurai-cli issuequalifierasset "#QUALIFIER" 5 "<address>"
+> neurai-cli issuequalifierasset "#QUALIFIER" 5 "<address>" "<change_address>" true "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"
 
 &nbsp;<br> &nbsp;<br/>
 ## issuerestrictedasset
-&nbsp;<br/>  issuerestrictedasset "asset_name" qty "verifier" "to_address" "( change_address )" (units) ( reissuable ) ( has_ipfs ) "( ipfs_hash )"
+&nbsp;<br/>  issuerestrictedasset "asset_name" qty "verifier" "to_address" ( "change_address" units reissuable has_ipfs "ipfs_hash" )
 
 Issue a restricted asset.
 Restricted asset names must not conflict with any existing restricted asset.
-Restricted assets have units set to 0.
+The units setting controls decimal precision from 0 to 8. The default is 0.
 Reissuable is true/false for whether additional asset quantity can be created and if the verifier string can be changed
 
 Arguments:
@@ -3891,21 +3975,20 @@ Arguments:
 2. "qty"                   (numeric, required) the quantity of the asset to be issued
 3. "verifier"              (string, required) the verifier string that will be evaluated when restricted asset transfers are made
 4. "to_address"            (string, required) address asset will be sent to, this address must meet the verifier string requirements
-5. "change_address"        (string, optional, default="") address that the xna change will be sent to, if it is empty, change address will be generated for you
-6. "units"                 (integer, optional, default=0, min=0, max=8) the number of decimals precision for the asset (0 for whole units ("1"), 8 for max precision ("1.00000000")
-7. "reissuable"            (boolean, optional, default=true (false for unique assets)) whether future reissuance is allowed
+5. "change_address"        (string, optional) XNA change address. Omit or leave empty for wallet-selected change.
+6. "units"                 (integer, optional, default=0, min=0, max=8) number of decimal places
+7. "reissuable"            (boolean, optional, default=true) whether future reissuance is allowed
 8. "has_ipfs"              (boolean, optional, default=false) whether an ipfs hash or txid hash is going to be added to the asset
-9. "ipfs_hash"             (string, optional but required if has_ipfs = 1) an ipfs hash or a txid hash once RIP5 is activated
+9. "ipfs_hash"             (string, optional but required if has_ipfs = 1) an IPFS hash or, when messaging is active, a transaction ID
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli issuerestrictedasset "$ASSET_NAME" 1000 "#KYC & !#AML" "myaddress"
-> neurai-cli issuerestrictedasset "$ASSET_NAME" 1000 "#KYC & !#AML" "myaddress"
-> neurai-cli issuerestrictedasset "$ASSET_NAME" 1000 "#KYC & !#AML" "myaddress" "changeaddress" 5
-> neurai-cli issuerestrictedasset "$ASSET_NAME" 1000 "#KYC & !#AML" "myaddress" "changeaddress" 8 true
-> neurai-cli issuerestrictedasset "$ASSET_NAME" 1000 "#KYC & !#AML" "myaddress" "changeaddress" 0 false true QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E
+> neurai-cli issuerestrictedasset '$ASSET_NAME' 1000 '#KYC & !#AML' "myaddress"
+> neurai-cli issuerestrictedasset '$ASSET_NAME' 1000 '#KYC & !#AML' "myaddress" "changeaddress" 5
+> neurai-cli issuerestrictedasset '$ASSET_NAME' 1000 '#KYC & !#AML' "myaddress" "changeaddress" 8 true
+> neurai-cli issuerestrictedasset '$ASSET_NAME' 1000 '#KYC & !#AML' "myaddress" "changeaddress" 0 false true QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E
 
 &nbsp;<br> &nbsp;<br/>
 ## issueunique
@@ -3925,7 +4008,7 @@ Arguments:
 5. "change_address"        (string, optional, default=""), address the the xna change will be sent to, if it is empty, change address will be generated for you
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli issueunique "MY_ASSET" '["primo","secundo"]'
@@ -3994,18 +4077,16 @@ As json rpc call
 ## listaddressesbyasset
 &nbsp;<br/>  listaddressesbyasset "asset_name" (onlytotal) (count) (start)
 
-Returns a list of all address that own the given asset (with balances)
-Or returns the total size of how many address own the given asset
+Return addresses holding this asset and their balances. Requires -assetindex.
+
 Arguments:
 1. "asset_name"               (string, required) name of asset
-2. "onlytotal"                (boolean, optional, default=false) when false result is just a list of addresses with balances -- when true the result is just a single number representing the number of addresses
-3. "count"                    (integer, optional, default=50000, MAX=50000) truncates results to include only the first _count_ assets found
-4. "start"                    (integer, optional, default=0) results skip over the first _start_ assets found (if negative it skips back from the end)
+2. "onlytotal"                (boolean, optional, default=false) Return only the number of addresses.
+3. "count"                    (integer, optional, default=50000, MAX=50000) truncates results to include only the first _count_ addresses found
+4. "start"                    (integer, optional, default=0) results skip over the first _start_ addresses found (if negative it skips back from the end)
 
 Result:
-[   (address): balance,
-  ...
-]
+{"address": balance, ...}   (object) Address balances, or the address count (number) with onlytotal=true.
 
 Examples:
 > neurai-cli listaddressesbyasset "ASSET_NAME" false 2 0
@@ -4016,7 +4097,7 @@ Examples:
 ## listaddressesfortag
 &nbsp;<br/>  listaddressesfortag tag_name
 
-List all addresses that have been assigned a given tag
+List addresses with this exact stored assignment, including retired subqualifiers. Requires -assetindex.
 
 Arguments:
 1. "tag_name"          (string, required) the tag asset name to search for
@@ -4062,7 +4143,7 @@ Examples:
 List all assets that have frozen this address
 
 Arguments:
-1. "address"          (string), required) the address to list restrictions for
+1. "address"          (string, required) the address to list restrictions for
 
 Result:
 ["asset_name",        (string) The restriction name
@@ -4077,19 +4158,16 @@ Examples:
 ## listassetbalancesbyaddress
 &nbsp;<br/>  listassetbalancesbyaddress "address" (onlytotal) (count) (start)
 
-Returns a list of all asset balances for an address.
+Return asset balances for an address. Requires -assetindex.
 
 Arguments:
 1. "address"                  (string, required) a neurai address
-2. "onlytotal"                (boolean, optional, default=false) when false result is just a list of assets balances -- when true the result is just a single number representing the number of assets
+2. "onlytotal"                (boolean, optional, default=false) Return only the number of assets.
 3. "count"                    (integer, optional, default=50000, MAX=50000) truncates results to include only the first _count_ assets found
 4. "start"                    (integer, optional, default=0) results skip over the first _start_ assets found (if negative it skips back from the end)
 
 Result:
-{
-  (asset_name) : (quantity),
-  ...
-}
+{"asset_name": quantity, ...}   (object) Balances, or the asset count (number) with onlytotal=true.
 
 Examples:
 > neurai-cli listassetbalancesbyaddress "myaddress" false 2 0
@@ -4098,7 +4176,7 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## listassets
-&nbsp;<br/>  listassets "( asset )" ( verbose ) ( count ) ( start )
+&nbsp;<br/>  listassets ( "asset" verbose count start )
 
 Returns a list of all assets
 
@@ -4149,7 +4227,7 @@ Examples:
 ## listdepinaddresses
 &nbsp;<br/>  listdepinaddresses "asset_name" (count) (start)
 
-Returns a list of addresses that own the given asset AND have a revealed public key on the blockchain.
+List asset holders with a revealed public key. Requires -assetindex and -pubkeyindex.
 This is useful for DePIN messaging systems where only addresses with revealed public keys can participate.
 
 Arguments:
@@ -4176,9 +4254,9 @@ Examples:
 ## listdepinholders
 &nbsp;<br/>  listdepinholders "asset_name"
 
-Returns all addresses holding a DEPIN asset with validity status
+List DePIN asset holders and their validity. Requires -assetindex.
 
-DEPIN assets are soulbound (non-transferable except by owner) and can be frozen/revoked
+Transfers are restricted by default. The owner can open, close or seal transfers. A freeze or self-revocation affects validity.
 
 Arguments:
 1. "asset_name"      (string, required) The DEPIN asset name (must start with &)
@@ -4247,16 +4325,16 @@ As a json rpc call
 
 &nbsp;<br> &nbsp;<br/>
 ## listmyassets
-&nbsp;<br/>  listmyassets "( asset )" ( verbose ) ( count ) ( start ) (confs)
+&nbsp;<br/>  listmyassets ( "asset" verbose count start confs )
 
-Returns a list of all asset that are owned by this wallet
+Returns a list of assets owned by this wallet
 
 Arguments:
 1. "asset"                    (string, optional, default="*") filters results -- must be an asset name or a partial asset name followed by '*' ('*' matches all trailing characters)
 2. "verbose"                  (boolean, optional, default=false) when false results only contain balances -- when true results include outpoints
 3. "count"                    (integer, optional, default=ALL) truncates results to include only the first _count_ assets found
 4. "start"                    (integer, optional, default=0) results skip over the first _start_ assets found (if negative it skips back from the end)
-5. "confs"                    (integet, optional, default=0) results are skipped if they don't have this number of confirmations
+5. "confs"                    (integer, optional, default=0) minimum number of confirmations
 
 Result (verbose=false):
 {
@@ -4303,6 +4381,13 @@ Result:
 Examples:
 > neurai-cli listpqaddresses
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "listpqaddresses", "params": [] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+
+&nbsp;<br> &nbsp;<br/>
+## listprivatetransactions
+&nbsp;<br/>  listprivatetransactions ( count skip )
+List Seldon v1 network receipts, including current status and any spending transaction.
+Issue or restore an address before scanning. Defaults to 10 receipts, maximum 100, skip 0.
+Returns an array with txid, account, amount (decimal base-unit string), status, confirmations and spent_by.
 
 &nbsp;<br> &nbsp;<br/>
 ## listreceivedbyaccount
@@ -4454,13 +4539,13 @@ Result:
 
 Examples:
 > neurai-cli listsnapshotrequests
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "listsnapshotrequests", "params": ["TRONCO" 345333] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "listsnapshotrequests", "params": ["TRONCO", 345333] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## listtagsforaddress
 &nbsp;<br/>  listtagsforaddress address
 
-List all tags assigned to an address
+List direct assignments, including retired subqualifiers. Use checkaddresstag for current eligibility.
 
 Arguments:
 1. "address"          (string, required) the address to list tags for
@@ -4478,7 +4563,7 @@ Examples:
 ## listtransactions
 &nbsp;<br/>  listtransactions ( "account" count skip include_watchonly)
 
-Returns up to 'count' most recent transactions skipping the first 'from' transactions for account 'account'.
+Returns up to 'count' most recent transactions skipping the first 'skip' transactions for account 'account'.
 
 Arguments:
 1. "account"    (string, optional) DEPRECATED. The account name. Should be "*".
@@ -4585,8 +4670,8 @@ Result
 
 Examples
 > neurai-cli listunspent
-> neurai-cli listunspent 6 9999999 "[\"1PGFqEzfmQch1gKD3ra4k18PNj3tTUUSqg\",\"1LtvqCaApEdUGFkpKMM4MstjcaL4dKg8SP\"]"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "listunspent", "params": [6, 9999999 "[\"1PGFqEzfmQch1gKD3ra4k18PNj3tTUUSqg\",\"1LtvqCaApEdUGFkpKMM4MstjcaL4dKg8SP\"]"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli listunspent 6 9999999 "[\"<address2>\",\"<address1>\"]"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "listunspent", "params": [6, 9999999, ["<address1>", "<address2>"]] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 > neurai-cli listunspent 6 9999999 '[]' true '{ "minimumAmount": 0.005 }'
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "listunspent", "params": [6, 9999999, [] , true, { "minimumAmount": 0.005 } ] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
@@ -4647,7 +4732,7 @@ Unlock the transaction again
 > neurai-cli lockunspent true "[{\"txid\":\"a08e6907dbbd3d809776dbfc5d82e371b764ed838b5655e72f463568df1aadf0\",\"vout\":1}]"
 
 As a json rpc call
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "lockunspent", "params": [false, "[{\"txid\":\"a08e6907dbbd3d809776dbfc5d82e371b764ed838b5655e72f463568df1aadf0\",\"vout\":1}]"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "lockunspent", "params": [false, [{"txid": "a08e6907dbbd3d809776dbfc5d82e371b764ed838b5655e72f463568df1aadf0", "vout": 1}]] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## move
@@ -4659,7 +4744,7 @@ Arguments:
 1. "fromaccount"   (string, required) The name of the account to move funds from. May be the default account using "".
 2. "toaccount"     (string, required) The name of the account to move funds to. May be the default account using "".
 3. amount            (numeric) Quantity of XNA to move between accounts.
-4. (dummy)           (numeric, optional) Ignored. Remains for backward compatibility.
+4. minconf           (numeric, optional) Ignored. Retained for compatibility.
 5. "comment"       (string, optional) An optional comment, stored in the wallet only.
 
 Result:
@@ -4690,7 +4775,7 @@ Arguments:
 2. "change_address"   (string, optional) The change address for the owner token
 
 Result:
-"txid"                (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli opendepin "&FRANCE"
@@ -4712,7 +4797,7 @@ Examples:
 ## pprpcsb
 &nbsp;<br/>  pprpcsb "header_hash" "mix_hash" "nonce"
 
-Attempts to submit new block to network mined by kawpow gpu miner via rpc.
+Submit work for a KAWPOW template held by this node. Unknown header hashes are rejected.
 
 Arguments
 1. "header_hash"        (string, required) the header hash given to the GPU miner (exactly 64 hex digits)
@@ -4720,10 +4805,11 @@ Arguments
 3. "nonce"              (string, required) 1 to 16 hex digits, optionally prefixed with 0x
 
 Result:
+true on acceptance, or a status string such as duplicate, duplicate-invalid, inconclusive or a rejection reason.
 
 Examples:
 > neurai-cli pprpcsb "header_hash" "mix_hash" "0x100000"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "pprpcsb", "params": ["header_hash" "mix_hash" "0x100000"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "pprpcsb", "params": ["header_hash", "mix_hash", "0x100000"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## preciousblock
@@ -4746,8 +4832,8 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## prioritisetransaction
-&nbsp;<br/>  prioritisetransaction <txid> <dummy value> <fee delta>
-Accepts the transaction into mined blocks at a higher (or lower) priority
+&nbsp;<br/>  prioritisetransaction "txid" dummy fee_delta
+Adjust the local fee used for block selection. Inclusion is not guaranteed.
 
 Arguments:
 1. "txid"       (string, required) The transaction id.
@@ -4765,15 +4851,48 @@ Examples:
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "prioritisetransaction", "params": ["txid", 0.0, 10000] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
+## privatedeposit
+&nbsp;<br/>  privatedeposit txid vout amount fee ( account )
+Submit a Seldon v1 payment. Amount and fee are positive integers in base units (100000000 per XNA).
+Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Only deposits need a confirmed P2PKH input worth amount plus fee.
+Recipients get the requested net amount. Use an issued account from 0 to 63 (default 0). Sends use an exact note, a split or a two-note join. Withdrawals need an exact note covering amount plus fee.
+Returns the transaction ID. Check getprivatepayment after an interrupted send or withdrawal.
+
+Example:
+> neurai-cli privatedeposit "<txid>" 0 100000000 10000000 0
+
+&nbsp;<br> &nbsp;<br/>
+## privatesend
+&nbsp;<br/>  privatesend amount fee recipient ( account )
+Submit a Seldon v1 payment. Amount and fee are positive integers in base units (100000000 per XNA).
+Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Only deposits need a confirmed P2PKH input worth amount plus fee.
+Recipients get the requested net amount. Use an issued account from 0 to 63 (default 0). Sends use an exact note, a split or a two-note join. Withdrawals need an exact note covering amount plus fee.
+Returns the transaction ID. Check getprivatepayment after an interrupted send or withdrawal.
+
+Example:
+> neurai-cli privatesend 100000000 10000000 "<private_recipient>" 0
+
+&nbsp;<br> &nbsp;<br/>
+## privatewithdraw
+&nbsp;<br/>  privatewithdraw amount fee destination ( account )
+Submit a Seldon v1 payment. Amount and fee are positive integers in base units (100000000 per XNA).
+Fees are 10000000, 20000000, 40000000, 80000000 or 160000000 base units. Only deposits need a confirmed P2PKH input worth amount plus fee.
+Recipients get the requested net amount. Use an issued account from 0 to 63 (default 0). Sends use an exact note, a split or a two-note join. Withdrawals need an exact note covering amount plus fee.
+Returns the transaction ID. Check getprivatepayment after an interrupted send or withdrawal.
+
+Example:
+> neurai-cli privatewithdraw 100000000 10000000 "<p2pkh_address>" 0
+
+&nbsp;<br> &nbsp;<br/>
 ## pruneblockchain
-&nbsp;<br/>  pruneblockchain
+&nbsp;<br/>  pruneblockchain height
 
 Arguments:
 1. "height"       (numeric, required) The block height to prune up to. May be set to a discrete height, or a unix timestamp
                   to prune blocks whose block time is at least 2 hours older than the provided timestamp.
 
 Result:
-n    (numeric) Height of the last block pruned.
+n    (numeric) Pruning target after applying the minimum retention window. Whole files are removed, so older blocks can remain available.
 
 Examples:
 > neurai-cli pruneblockchain 1000
@@ -4783,7 +4902,7 @@ Examples:
 ## purgesnapshot
 &nbsp;<br/>  purgesnapshot "asset_name" block_height
 
-Removes details for the asset snapshot, at the specified height
+Remove the local snapshot for this asset at a positive block height. This does not cancel the snapshot request.
 
 Arguments:
 1. "asset_name"               (string, required) the name of the asset
@@ -4797,11 +4916,11 @@ Result:
 
 Examples:
 > neurai-cli purgesnapshot "ASSET_NAME" 28546
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "purgesnapshot", "params": ["ASSET_NAME" 28546] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "purgesnapshot", "params": ["ASSET_NAME", 28546] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## reissue
-&nbsp;<br/>  reissue "asset_name" qty "to_address" "change_address" ( reissuable ) ( new_units) "( new_ipfs )"
+&nbsp;<br/>  reissue "asset_name" qty "to_address" ( "change_address" reissuable new_units "new_ipfs" )
 
 Reissues a quantity of an asset to an owned address if you own the Owner Token
 Can change the reissuable flag during reissuance
@@ -4813,18 +4932,18 @@ Arguments:
 4. "change_address"           (string, optional) address that the change of the transaction will be sent to
 5. "reissuable"               (boolean, optional, default=true), whether future reissuance is allowed
 6. "new_units"                (numeric, optional, default=-1), the new units that will be associated with the asset
-7. "new_ipfs"                 (string, optional, default=""), whether to update the current ipfs hash or txid once RIP5 is active
+7. "new_ipfs"                 (string, optional, default=""), an updated IPFS hash or, when messaging is active, a transaction ID
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli reissue "ASSET_NAME" 20 "address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "reissue", "params": ["ASSET_NAME" 20 "address" "change_address" "true" 8 "Qmd286K6pohQcTKYqnS1YhWrCiS4gz7Xi34sdwMe9USZ7u"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "reissue", "params": ["ASSET_NAME", 20, "address", "change_address", true, 8, "Qmd286K6pohQcTKYqnS1YhWrCiS4gz7Xi34sdwMe9USZ7u"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## reissuerestrictedasset
-&nbsp;<br/>  reissuerestrictedasset "asset_name" qty to_address ( change_verifier ) ( "new_verifier" ) "( change_address )" ( new_units ) ( reissuable ) "( new_ipfs )"
+&nbsp;<br/>  reissuerestrictedasset "asset_name" qty "to_address" ( change_verifier "new_verifier" "change_address" new_units reissuable "new_ipfs" )
 
 Reissue an already created restricted asset
 Reissuable is true/false for whether additional asset quantity can be created and if the verifier string can be changed
@@ -4835,20 +4954,19 @@ Arguments:
 3. "to_address"            (string, required) address asset will be sent to, this address must meet the verifier string requirements
 4. "change_verifier"       (boolean, optional, default=false) if the verifier string will get changed
 5. "new_verifier"          (string, optional, default="") the new verifier string that will be evaluated when restricted asset transfers are made
-6. "change_address"        (string, optional, default="") address that the xna change will be sent to, if it is empty, change address will be generated for you
+6. "change_address"        (string, optional) XNA change address. Omit or leave empty for wallet-selected change.
 7. "new_units"             (numeric, optional, default=-1) the new units that will be associated with the asset
 8. "reissuable"            (boolean, optional, default=true (false for unique assets)) whether future reissuance is allowed
-9. "new_ipfs"              (string, optional, default="") whether to update the current ipfs hash or txid once RIP5 is active
+9. "new_ipfs"              (string, optional, default="") an updated IPFS hash or, when messaging is active, a transaction ID
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli reissuerestrictedasset "$ASSET_NAME" 1000  "myaddress" true "KYC & !AML"
-> neurai-cli reissuerestrictedasset "$ASSET_NAME" 1000  "myaddress" true "KYC & !AML"
-> neurai-cli reissuerestrictedasset "$ASSET_NAME" 1000  "myaddress" true "KYC & !AML" "changeaddress"
-> neurai-cli reissuerestrictedasset "$ASSET_NAME" 1000  "myaddress" true "KYC & !AML" "changeaddress" -1 true
-> neurai-cli reissuerestrictedasset "$ASSET_NAME" 1000  "myaddress" false "" "changeaddress" -1 false QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E
+> neurai-cli reissuerestrictedasset '$ASSET_NAME' 1000  "myaddress" true 'KYC & !AML'
+> neurai-cli reissuerestrictedasset '$ASSET_NAME' 1000  "myaddress" true 'KYC & !AML' "changeaddress"
+> neurai-cli reissuerestrictedasset '$ASSET_NAME' 1000  "myaddress" true 'KYC & !AML' "changeaddress" -1 true
+> neurai-cli reissuerestrictedasset '$ASSET_NAME' 1000  "myaddress" false "" "changeaddress" -1 false QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E
 
 &nbsp;<br> &nbsp;<br/>
 ## removeprunedfunds
@@ -4869,7 +4987,9 @@ As a JSON-RPC call
 ## removetagfromaddress
 &nbsp;<br/>  removetagfromaddress tag_name to_address (change_address) (asset_data)
 
-Remove a tag from a address
+Remove a directly assigned tag. Wallet and relay policy require an exact assignment immediately.
+At activation blocks also require an exact assignment and reject changes to pre-activation children.
+Removing a root leaves eligibility from qualifying children intact.
 
 Arguments:
 1. "tag_name"            (string, required) the name of the tag you are removing from the address
@@ -4878,13 +4998,13 @@ Arguments:
 4. "asset_data"          (string, optional) The asset data (ipfs or a hash) to be applied to the transfer of the qualifier token
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli removetagfromaddress "#TAG" "to_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "removetagfromaddress", "params": ["#TAG" "to_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "removetagfromaddress", "params": ["#TAG", "to_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 > neurai-cli removetagfromaddress "#TAG" "to_address" "change_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "removetagfromaddress", "params": ["#TAG" "to_address" "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "removetagfromaddress", "params": ["#TAG", "to_address", "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## repairsilentpaymentidentity
@@ -4896,7 +5016,7 @@ replaced code did not reach this wallet: check your backups before repairing.
 
 Result:
 {
-  "previous_code": "str",  (string) the code that was stored (do not use it)
+  "previous_code": "str",  (string, optional) the code that was stored (do not use it)
   "code": "str"            (string) the code derived from the seed
 }
 
@@ -4950,7 +5070,7 @@ Result:
 
 Examples:
 > neurai-cli requestsnapshot "TRONCO" 12345
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "requestsnapshot", "params": ["PHATSTACKS" 34987] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "requestsnapshot", "params": ["PHATSTACKS", 34987] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## rescanblockchain
@@ -4973,6 +5093,15 @@ Examples:
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "rescanblockchain", "params": [100000, 120000] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
+## rescanprivatewallet
+&nbsp;<br/>  rescanprivatewallet ( "mode" )
+Seldon v1 network wallet scan. Use start (default) for a full scan, resume for the last complete snapshot, status or abort.
+Use check to inspect the saved paged journal and witnesses, or repair to restore recoverable records and refresh parity.
+Issue or restore an address before scanning. Start reads the blocks. Retry a scan after a tip change.
+Start and resume return balances. Status and abort report progress. Check and repair return storage diagnostics.
+The payment queue is enabled. The status command reports queue_position for this wallet (1 is next, 0 is not waiting). Use abort to cancel a waiting payment.
+
+&nbsp;<br> &nbsp;<br/>
 ## rescansilentpayments
 &nbsp;<br/>  rescansilentpayments ( start_height )
 
@@ -4990,6 +5119,22 @@ Result:
 
 Examples:
 > neurai-cli rescansilentpayments 100
+
+&nbsp;<br> &nbsp;<br/>
+## restoreprivateaccounts
+&nbsp;<br/>  restoreprivateaccounts ( issued_count )
+Restore a fresh private scope from this unlocked BIP39 wallet and active history.
+With no backup count, scan and reserve all 64 addresses. This leaves no new addresses.
+Only supply an exact issued count from a trusted backup, including unused addresses.
+Returns the balance object with reserved_accounts, remaining_addresses and an optional warning.
+If interrupted, use rescanprivatewallet start to retry with the reserved accounts.
+
+&nbsp;<br> &nbsp;<br/>
+## retryprivatepayment
+&nbsp;<br/>  retryprivatepayment original_txid current_txid tip action
+Approve one outgoing Seldon v1 payment after reviewing getprivatepayment. Use relay for an absent
+transaction or reprove for an expired anchor. The same notes, recipient, amount and fee are required.
+Pass original, current and tip from the same getprivatepayment response. Returns the submitted transaction ID.
 
 &nbsp;<br> &nbsp;<br/>
 ## savemempool
@@ -5015,7 +5160,7 @@ Arguments:
 2. "change_address"   (string, optional) The change address for the owner token
 
 Result:
-"txid"                (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli sealdepin "&FRANCE"
@@ -5047,7 +5192,7 @@ Arguments:
 1. "asset_name"       (string, required) The DEPIN asset name (must start with &)
 
 Result:
-"txid"                (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli selfrevokedepin "&FRANCE"
@@ -5079,13 +5224,13 @@ Result:
 Examples:
 
 Send 0.01 XNA from the default account to the address, must have at least 1 confirmation
-> neurai-cli sendfrom "" "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.01
+> neurai-cli sendfrom "" "<address>" 0.01
 
 Send 0.01 from the tabby account to the given address, funds must have at least 6 confirmations
-> neurai-cli sendfrom "tabby" "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.01 6 "donation" "seans outpost"
+> neurai-cli sendfrom "tabby" "<address>" 0.01 6 "donation" "seans outpost"
 
 As a json rpc call
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendfrom", "params": ["tabby", "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd", 0.01, 6, "donation", "seans outpost"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendfrom", "params": ["tabby", "<address>", 0.01, 6, "donation", "seans outpost"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## sendfromaddress
@@ -5114,10 +5259,10 @@ Result:
 "txid"                  (string) The transaction id.
 
 Examples:
-> neurai-cli sendfromaddress "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.1
-> neurai-cli sendfromaddress "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.1 "donation" "seans outpost"
-> neurai-cli sendfromaddress "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.1 "" "" true
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendfromaddress", "params": ["1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd", 0.1, "donation", "seans outpost"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli sendfromaddress "<source>" "<address>" 0.1
+> neurai-cli sendfromaddress "<source>" "<address>" 0.1 "donation" "seans outpost"
+> neurai-cli sendfromaddress "<source>" "<address>" 0.1 "" "" true
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendfromaddress", "params": ["<source>", "<address>", "0.1", "donation", "seans outpost"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## sendmany
@@ -5127,7 +5272,7 @@ Send multiple times. Amounts are double-precision floating point numbers.
 
 Arguments:
 1. "fromaccount"         (string, required) DEPRECATED. The account to send the funds from. Should be "" for the default account
-2. "amounts"             (string, required) A json object with addresses and amounts
+2. "amounts"             (object, required) Recipient addresses and amounts
     {
       "address":amount   (numeric or string) The neurai address is the key, the numeric amount (can be string) in XNA is the value
       ,...
@@ -5155,34 +5300,32 @@ Result:
 Examples:
 
 Send two amounts to two different addresses:
-> neurai-cli sendmany "" "{\"1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX\":0.01,\"1353tsE8YMTA4EuV7dgUXGjNFf9KpVvKHz\":0.02}"
+> neurai-cli sendmany "" "{\"<address1>\":0.01,\"<address2>\":0.02}"
 
 Send two amounts to two different addresses setting the confirmation and comment:
-> neurai-cli sendmany "" "{\"1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX\":0.01,\"1353tsE8YMTA4EuV7dgUXGjNFf9KpVvKHz\":0.02}" 6 "testing"
+> neurai-cli sendmany "" "{\"<address1>\":0.01,\"<address2>\":0.02}" 6 "testing"
 
 Send two amounts to two different addresses, subtract fee from amount:
-> neurai-cli sendmany "" "{\"1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX\":0.01,\"1353tsE8YMTA4EuV7dgUXGjNFf9KpVvKHz\":0.02}" 1 "" "[\"1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX\",\"1353tsE8YMTA4EuV7dgUXGjNFf9KpVvKHz\"]"
+> neurai-cli sendmany "" "{\"<address1>\":0.01,\"<address2>\":0.02}" 1 "" "[\"<address1>\",\"<address2>\"]"
 
 As a json rpc call
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendmany", "params": ["", "{\"1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX\":0.01,\"1353tsE8YMTA4EuV7dgUXGjNFf9KpVvKHz\":0.02}", 6, "testing"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendmany", "params": ["", {"<address1>": 0.01, "<address2>": 0.02}, 6, "testing"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## sendmessage
-&nbsp;<br/>  sendmessage "channel_name" "ipfs_hash" (expire_time)
+&nbsp;<br/>  sendmessage "channel" "ipfs_hash" (expire_time)
 
 Creates and broadcasts a message transaction to the network for a channel this wallet owns
 Arguments:
-1. "channel_name"             (string, required) Name of the channel that you want to send a message with (message channel, administrator asset), if a non administrator asset name is given, the administrator '!' will be added to it
+1. "channel"             (string, required) Name of the channel that you want to send a message with (message channel, administrator asset), if a non administrator asset name is given, the administrator '!' will be added to it
 2. "ipfs_hash"                (string, required) The IPFS hash of the message
 3. "expire_time"              (numeric, optional) UTC timestamp of when the message expires
 
-Result:[
-txid
-]
+Result:
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli sendmessage "ASSET_NAME!" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 15863654
-> neurai-cli sendmessage "ASSET_NAME!" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 15863654
+> neurai-cli sendmessage "ASSET_NAME!" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"
 
 &nbsp;<br> &nbsp;<br/>
 ## sendrawtransaction
@@ -5261,10 +5404,10 @@ Result:
 "txid"                  (string) The transaction id.
 
 Examples:
-> neurai-cli sendtoaddress "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.1
-> neurai-cli sendtoaddress "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.1 "donation" "seans outpost"
-> neurai-cli sendtoaddress "1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd" 0.1 "" "" true
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendtoaddress", "params": ["1M72Sfpbz1BPpXFHz9m3CdqATR44Jvaydd", 0.1, "donation", "seans outpost"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli sendtoaddress "<address>" 0.1
+> neurai-cli sendtoaddress "<address>" 0.1 "donation" "seans outpost"
+> neurai-cli sendtoaddress "<address>" 0.1 "" "" true
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "sendtoaddress", "params": ["<address>", 0.1, "donation", "seans outpost"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## setaccount
@@ -5277,8 +5420,8 @@ Arguments:
 2. "account"         (string, required) The account to assign the address to.
 
 Examples:
-> neurai-cli setaccount "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" "tabby"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "setaccount", "params": ["1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX", "tabby"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli setaccount "<address1>" "tabby"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "setaccount", "params": ["<address1>", "tabby"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## setban
@@ -5301,7 +5444,7 @@ Examples:
 ## setgenerate
 &nbsp;<br/>  setgenerate generate ( genproclimit )
 
-Set 'generate' true or false to turn generation on or off.
+Enable or disable generation. On regtest use generate or generatetoaddress instead.
 Generation is limited to 'genproclimit' processors, -1 is unlimited.
 See the getgenerate call for the current setting.
 
@@ -5367,13 +5510,13 @@ Unlock the wallet for 30 seconds
 > neurai-cli walletpassphrase "mypassphrase" 30
 
 Create the signature
-> neurai-cli signmessage "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" "my message"
+> neurai-cli signmessage "<address1>" "my message"
 
 Verify the signature
-> neurai-cli verifymessage "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" "signature" "my message"
+> neurai-cli verifymessage "<address1>" "signature" "my message"
 
 As json rpc
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "signmessage", "params": ["1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX", "my message"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "signmessage", "params": ["<address1>", "my message"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## signmessagewithprivkey
@@ -5394,7 +5537,7 @@ Create the signature
 > neurai-cli signmessagewithprivkey "privkey" "my message"
 
 Verify the signature
-> neurai-cli verifymessage "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" "signature" "my message"
+> neurai-cli verifymessage "<address1>" "signature" "my message"
 
 As json rpc
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "signmessagewithprivkey", "params": ["privkey", "my message"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
@@ -5480,16 +5623,15 @@ Examples:
 
 &nbsp;<br> &nbsp;<br/>
 ## subscribetochannel
-&nbsp;<br/>  subscribetochannel
+&nbsp;<br/>  subscribetochannel "channel_name"
 
 Subscribe to a certain message channel
 
 Arguments:
 1. "channel_name"            (string, required) The channel name to subscribe to, it must end with '!' or have an '~' in the name
 
-Result:[
-
-]
+Result:
+(string) Subscription confirmation with the channel name.
 
 Examples:
 > neurai-cli subscribetochannel "ASSET_NAME!"
@@ -5506,7 +5648,7 @@ This checks if the transaction violates the consensus or policy rules.
 See sendrawtransaction call.
 
 Arguments:
-1. ["rawtxs"]       (array, required) An array of hex strings of raw transactions.
+1. rawtxs           (array, required) An array of hex strings of raw transactions.
                                         Length must be one for now.
 2. allowhighfees    (boolean, optional, default=false) Allow high fees
 
@@ -5531,37 +5673,35 @@ Sign the transaction, and get back the hex
 > neurai-cli signrawtransaction "myhex"
 
 Test acceptance of the transaction (signed hex)
-> neurai-cli testmempoolaccept "signedhex"
+> neurai-cli testmempoolaccept '["signedhex"]'
 
 As a json rpc call
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "testmempoolaccept", "params": [["signedhex"]] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## transfer
-&nbsp;<br/>  transfer "asset_name" qty "to_address" "message" expire_time "change_address" "asset_change_address"
+&nbsp;<br/>  transfer "asset_name" qty "to_address" ( "message" expire_time "change_address" "asset_change_address" )
 
 Transfers a quantity of an owned asset to a given address
 Arguments:
 1. "asset_name"               (string, required) name of asset
 2. "qty"                      (numeric, required) number of assets you want to send to the address
 3. "to_address"               (string, required) address to send the asset to
-4. "message"                  (string, optional) Once RIP5 is voted in ipfs hash or txid hash to send along with the transfer
+4. "message"                  (string, optional) IPFS hash or transaction ID to send with the transfer when messaging is active
 5. "expire_time"              (numeric, optional) UTC timestamp of when the message expires
 6. "change_address"       (string, optional, default = "") the transactions XNA change will be sent to this address
 7. "asset_change_address"     (string, optional, default = "") the transactions Asset change will be sent to this address
 
 Result:
-txid[
-txid
-]
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli transfer "ASSET_NAME" 20 "address" "" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 15863654
-> neurai-cli transfer "ASSET_NAME" 20 "address" "" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 15863654
+> neurai-cli transfer "ASSET_NAME" 20 "<address>"
+> neurai-cli transfer "ASSET_NAME" 20 "<address>" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"
 
 &nbsp;<br> &nbsp;<br/>
 ## transferfromaddress
-&nbsp;<br/>  transferfromaddress "asset_name" "from_address" qty "to_address" "message" expire_time "xna_change_address" "asset_change_address"
+&nbsp;<br/>  transferfromaddress "asset_name" "from_address" qty "to_address" ( "message" expire_time "xna_change_address" "asset_change_address" )
 
 Transfer a quantity of an owned asset in a specific address to a given address
 Arguments:
@@ -5569,23 +5709,21 @@ Arguments:
 2. "from_address"             (string, required) address that the asset will be transferred from
 3. "qty"                      (numeric, required) number of assets you want to send to the address
 4. "to_address"               (string, required) address to send the asset to
-5. "message"                  (string, optional) Once RIP5 is voted in ipfs hash or txid hash to send along with the transfer
+5. "message"                  (string, optional) IPFS hash or transaction ID to send with the transfer when messaging is active
 6. "expire_time"              (numeric, optional) UTC timestamp of when the message expires
 7. "xna_change_address"       (string, optional, default = "") the transaction XNA change will be sent to this address
 8. "asset_change_address"     (string, optional, default = "") the transaction Asset change will be sent to this address
 
 Result:
-txid[
-txid
-]
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli transferfromaddress "ASSET_NAME" "fromaddress" 20 "address" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E", 156545652
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "transferfromaddress", "params": ["ASSET_NAME" "fromaddress" 20 "address" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E", 156545652] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli transferfromaddress "ASSET_NAME" "fromaddress" 20 "address" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "transferfromaddress", "params": ["ASSET_NAME", "fromaddress", 20, "address", "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## transferfromaddresses
-&nbsp;<br/>  transferfromaddresses "asset_name" ["from_addresses"] qty "to_address" "message" expire_time "xna_change_address" "asset_change_address"
+&nbsp;<br/>  transferfromaddresses "asset_name" ["from_addresses"] qty "to_address" ( "message" expire_time "xna_change_address" "asset_change_address" )
 
 Transfer a quantity of an owned asset in specific address(es) to a given address
 Arguments:
@@ -5593,41 +5731,37 @@ Arguments:
 2. "from_addresses"           (array, required) list of from addresses to send from
 3. "qty"                      (numeric, required) number of assets you want to send to the address
 4. "to_address"               (string, required) address to send the asset to
-5. "message"                  (string, optional) Once RIP5 is voted in ipfs hash or txid hash to send along with the transfer
+5. "message"                  (string, optional) IPFS hash or transaction ID to send with the transfer when messaging is active
 6. "expire_time"              (numeric, optional) UTC timestamp of when the message expires
 7. "xna_change_address"       (string, optional, default = "") the transactions XNA change will be sent to this address
 8. "asset_change_address"     (string, optional, default = "") the transactions Asset change will be sent to this address
 
 Result:
-txid[
-txid
-]
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli transferfromaddresses "ASSET_NAME" '["fromaddress1", "fromaddress2"]' 20 "to_address" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 154652365
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "transferfromaddresses", "params": ["ASSET_NAME" '["fromaddress1", "fromaddress2"]' 20 "to_address" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 154652365] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli transferfromaddresses "ASSET_NAME" '["fromaddress1", "fromaddress2"]' 20 "to_address" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "transferfromaddresses", "params": ["ASSET_NAME", ["fromaddress1", "fromaddress2"], 20, "to_address", "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## transferqualifier
-&nbsp;<br/>  transferqualifier "qualifier_name" qty "to_address" ("change_address") ("message") (expire_time)
+&nbsp;<br/>  transferqualifier "qualifier_name" qty "to_address" ( "change_address" "message" expire_time )
 
 Transfer a qualifier asset owned by this wallet to the given address
 Arguments:
 1. "qualifier_name"           (string, required) name of qualifier asset
 2. "qty"                      (numeric, required) number of assets you want to send to the address
 3. "to_address"               (string, required) address to send the asset to
-4. "change_address"           (string, optional, default = "") the transaction change will be sent to this address
-5. "message"                  (string, optional) Once RIP5 is voted in ipfs hash or txid hash to send along with the transfer
+4. "change_address"           (string, optional) XNA change address. Omit or leave empty for wallet-selected change.
+5. "message"                  (string, optional) IPFS hash or transaction ID to send with the transfer when messaging is active
 6. "expire_time"              (numeric, optional) UTC timestamp of when the message expires
 
 Result:
-txid[
-txid
-]
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli transferqualifier "#QUALIFIER" 20 "to_address" "" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 15863654
-> neurai-cli transferqualifier "#QUALIFIER" 20 "to_address" "change_address" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E" 15863654
+> neurai-cli transferqualifier "#QUALIFIER" 1 "<address>"
+> neurai-cli transferqualifier "#QUALIFIER" 1 "<address>" "" "QmTqu3Lk3gmTsQVtjU7rYYM37EAW4xNmbuEAp2Mjr4AV7E"
 
 &nbsp;<br> &nbsp;<br/>
 ## unfreezeaddress
@@ -5642,13 +5776,13 @@ Arguments:
 4. "asset_data"       (string, optional) The asset data (ipfs or a hash) to be applied to the transfer of the owner token
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli unfreezeaddress "$RESTRICTED_ASSET" "address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezeaddress", "params": ["$RESTRICTED_ASSET" "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli unfreezeaddress "$RESTRICTED_ASSET" "address" "change_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezeaddress", "params": ["$RESTRICTED_ASSET" "address" "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli unfreezeaddress '$RESTRICTED_ASSET' "address"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezeaddress", "params": ["$RESTRICTED_ASSET", "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli unfreezeaddress '$RESTRICTED_ASSET' "address" "change_address"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezeaddress", "params": ["$RESTRICTED_ASSET", "address", "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## unfreezedepin
@@ -5666,11 +5800,11 @@ Arguments:
 3. "change_address"   (string, optional) The change address for the owner token
 
 Result:
-"txid"                (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
 > neurai-cli unfreezedepin "&FRANCE" "address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezedepin", "params": ["&FRANCE" "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezedepin", "params": ["&FRANCE", "address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## unfreezerestrictedasset
@@ -5681,29 +5815,28 @@ Unfreeze all trading for a specific restricted asset
 Arguments:
 1. "asset_name"       (string, required) the name of the restricted asset you want to unfreeze
 2. "change_address"   (string, optional) The change address for the owner token of the restricted asset
-4. "asset_data"       (string, optional) The asset data (ipfs or a hash) to be applied to the transfer of the owner token
+3. "asset_data"       (string, optional) The asset data (ipfs or a hash) to be applied to the transfer of the owner token
 
 Result:
-"txid"                     (string) The transaction id
+["txid"]   (array) The ID of the submitted transaction.
 
 Examples:
-> neurai-cli unfreezerestrictedasset "$RESTRICTED_ASSET"
+> neurai-cli unfreezerestrictedasset '$RESTRICTED_ASSET'
 > curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezerestrictedasset", "params": ["$RESTRICTED_ASSET"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
-> neurai-cli unfreezerestrictedasset "$RESTRICTED_ASSET" "change_address"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezerestrictedasset", "params": ["$RESTRICTED_ASSET" "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli unfreezerestrictedasset '$RESTRICTED_ASSET' "change_address"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "unfreezerestrictedasset", "params": ["$RESTRICTED_ASSET", "change_address"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## unsubscribefromchannel
-&nbsp;<br/>  unsubscribefromchannel
+&nbsp;<br/>  unsubscribefromchannel "channel_name"
 
 Unsubscribe from a certain message channel
 
 Arguments:
 1. "channel_name"            (string, required) The channel name to unsubscribe from, must end with '!' or have an '~' in the name
 
-Result:[
-
-]
+Result:
+(string) Unsubscription confirmation with the channel name.
 
 Examples:
 > neurai-cli unsubscribefromchannel "ASSET_NAME!"
@@ -5756,8 +5889,8 @@ Result:
 }
 
 Examples:
-> neurai-cli validateaddress "1PSSGeFHDnKNxiEyFrD1wcEaHr9hrQDDWc"
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "validateaddress", "params": ["1PSSGeFHDnKNxiEyFrD1wcEaHr9hrQDDWc"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> neurai-cli validateaddress "<address>"
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "validateaddress", "params": ["<address>"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## verifychain
@@ -5864,13 +5997,13 @@ Unlock the wallet for 30 seconds
 > neurai-cli walletpassphrase "mypassphrase" 30
 
 Create the signature
-> neurai-cli signmessage "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" "my message"
+> neurai-cli signmessage "<address1>" "my message"
 
 Verify the signature
-> neurai-cli verifymessage "1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX" "signature" "my message"
+> neurai-cli verifymessage "<address1>" "signature" "my message"
 
 As json rpc
-> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "verifymessage", "params": ["1D1ZrZNe3JUo7ZycKEYQQiQAWd9y54F4XX", "signature", "my message"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
+> curl --user myusername --data-binary '{"jsonrpc": "1.0", "id":"curltest", "method": "verifymessage", "params": ["<address1>", "signature", "my message"] }' -H 'content-type: text/plain;' http://127.0.0.1:19001/
 
 &nbsp;<br> &nbsp;<br/>
 ## verifytxoutproof
@@ -5889,7 +6022,7 @@ Result:
 ## viewallmessagechannels
 &nbsp;<br/>  viewallmessagechannels
 
-View all message channels the wallet is subscribed to
+List channels the wallet subscribes to. A disabled -assetmessages index returns a status string.
 
 Result:[
 "Asset Name"                      (string) The asset channel name
@@ -5907,13 +6040,9 @@ Examples:
 View all messages that the wallet contains
 
 Result:
-"Asset Name:"                     (string) The name of the asset the message was sent on
-"Message:"                        (string) The IPFS hash of the message
-"Time:"                           (Date) The time as a date in the format (YY-mm-dd Hour-minute-second)
-"Block Height:"                   (number) The height of the block the message was included in
-"Status:"                         (string) Status of the message (READ, UNREAD, ORPHAN, EXPIRED, SPAM, HIDDEN, ERROR)
-"Expire Time:"                    (Date, optional) If the message had an expiration date assigned, it will be shown here in the format (YY-mm-dd Hour-minute-second)
-"Expire UTC Time:"                (Date, optional) If the message contains an expire date that is too large, the UTC number will be displayed
+An array of objects with "Asset Name", "Message", "Time" (YYYY-MM-DD HH:MM:SS),
+"Block Height" and "Status". Expiring messages can include "Expire Time" or
+"Expire UTC Time" (Unix seconds). If -assetmessages is disabled, a status string is returned.
 
 Examples:
 > neurai-cli viewallmessages

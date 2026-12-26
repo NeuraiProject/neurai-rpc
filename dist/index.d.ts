@@ -75,6 +75,7 @@ interface IMethods {
     getblock: string;
     getblockchaininfo: string;
     getblockcount: string;
+    getblockdeltas: string;
     getblockhash: string;
     getblockhashes: string;
     getblockheader: string;
@@ -105,9 +106,10 @@ interface IMethods {
     getnetworkhashps: string;
     getnetworkinfo: string;
     getnewaddress: string;
+    getnewprivateaddress: string;
     getpeerinfo: string;
-    getprivacypoolinfo: string;
-    getprivacypoolupdates: string;
+    getprivatebalance: string;
+    getprivatepayment: string;
     getpubkey: string;
     getrawchangeaddress: string;
     getrawmempool: string;
@@ -115,6 +117,7 @@ interface IMethods {
     getreceivedbyaccount: string;
     getreceivedbyaddress: string;
     getrpcinfo: string;
+    getseldonstate: string;
     getsilentpaymentcode: string;
     getsilentpaymentindexinfo: string;
     getsilentpaymentinfo: string;
@@ -160,6 +163,7 @@ interface IMethods {
     listlockunspent: string;
     listmyassets: string;
     listpqaddresses: string;
+    listprivatetransactions: string;
     listreceivedbyaccount: string;
     listreceivedbyaddress: string;
     listsilentpayments: string;
@@ -176,6 +180,9 @@ interface IMethods {
     pprpcsb: string;
     preciousblock: string;
     prioritisetransaction: string;
+    privatedeposit: string;
+    privatesend: string;
+    privatewithdraw: string;
     pruneblockchain: string;
     purgesnapshot: string;
     reissue: string;
@@ -186,7 +193,10 @@ interface IMethods {
     replaysnapshot: string;
     requestsnapshot: string;
     rescanblockchain: string;
+    rescanprivatewallet: string;
     rescansilentpayments: string;
+    restoreprivateaccounts: string;
+    retryprivatepayment: string;
     savemempool: string;
     sealdepin: string;
     selfrevokedepin: string;
