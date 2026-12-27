@@ -122,6 +122,7 @@ getreceivedbyaccount: string;
 getreceivedbyaddress: string;
 getrpcinfo: string;
 getseldonstate: string;
+getseldonupdates: string;
 getsilentpaymentcode: string;
 getsilentpaymentindexinfo: string;
 getsilentpaymentinfo: string;
@@ -3944,9 +3945,22 @@ getrpcinfo:'getrpcinfo',
 Read the confirmed Seldon v1 network pool at the active tip.
 The optional profile must match the configured verification key fingerprint.
 Returns protocol, version, profile, height, blockhash, active and the counts leaves and spent.
+updates_max_blocks is the inclusive range limit for getseldonupdates.
 Balance fields balance, deposited and outflow are decimal strings in base units. Outflow includes payouts and pool-paid fees.
 Pending actions are excluded. Before activation the counters and amounts are zero.**/
 getseldonstate:'getseldonstate',
+
+
+
+
+
+/** getseldonupdates startheight endheight
+Public confirmed Seldon transactions for local scanning, in chain order. No keys required.
+Heights are inclusive from activation, at most 4096 per request. Empty blocks are omitted.
+Resume at returned endheight + 1. Dense pages stop early at a whole block boundary.
+Returns previousblockhash, blockhash, cumulative leaves and spent, and blocks with txid and hex.
+**/
+getseldonupdates:'getseldonupdates',
 
 
 

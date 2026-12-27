@@ -123,6 +123,7 @@ interface IMethods {
     getreceivedbyaddress: string;
     getrpcinfo: string;
     getseldonstate: string;
+    getseldonupdates: string;
     getsilentpaymentcode: string;
     getsilentpaymentindexinfo: string;
     getsilentpaymentinfo: string;
